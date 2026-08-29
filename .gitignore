@@ -1,0 +1,6 @@
+/build/
+/build-*/
+/cmake-build-*/
+/.cache/
+/.vscode/ipch/
+/compile_commands.json
