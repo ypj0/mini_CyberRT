@@ -64,8 +64,21 @@ if(NOT MINI_CYBERT_SOURCES)
   file(WRITE "${CMAKE_BINARY_DIR}/compile_commands.json" "[]\n")
 endif()
 
-if(BUILD_TESTING AND EXISTS
-    "${CMAKE_CURRENT_SOURCE_DIR}/tests/atomic_hash_map_test.cpp")
+set(MINI_CYBERT_TEST_SOURCES
+  tests/atomic_hash_map_test.cpp
+  tests/atomic_rw_lock_test.cpp
+)
+
+if(BUILD_TESTING)
+  set(MINI_CYBERT_AVAILABLE_TESTS FALSE)
+  foreach(test_source IN LISTS MINI_CYBERT_TEST_SOURCES)
+    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/${test_source}")
+      set(MINI_CYBERT_AVAILABLE_TESTS TRUE)
+    endif()
+  endforeach()
+endif()
+
+if(MINI_CYBERT_AVAILABLE_TESTS)
   find_package(GTest CONFIG QUIET)
   if(NOT GTest_FOUND)
     include(FetchContent)
@@ -82,29 +95,37 @@ if(BUILD_TESTING AND EXISTS
     FetchContent_MakeAvailable(googletest)
   endif()
 
-  add_executable(atomic_hash_map_test
-    tests/atomic_hash_map_test.cpp
-  )
-  target_include_directories(atomic_hash_map_test PRIVATE
-    "${CMAKE_CURRENT_SOURCE_DIR}"
-  )
-  target_compile_features(atomic_hash_map_test PRIVATE cxx_std_20)
-  target_compile_options(atomic_hash_map_test PRIVATE
-    -Wall
-    -Wextra
-    -Wpedantic
-    -Werror
-  )
-  target_link_libraries(atomic_hash_map_test PRIVATE
-    GTest::gtest_main
-    Threads::Threads
-  )
-
   include(GoogleTest)
-  gtest_discover_tests(atomic_hash_map_test)
+
+  foreach(test_source IN LISTS MINI_CYBERT_TEST_SOURCES)
+    if(NOT EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/${test_source}")
+      continue()
+    endif()
+
+    get_filename_component(test_target "${test_source}" NAME_WE)
+
+    add_executable(${test_target}
+      ${test_source}
+    )
+    target_include_directories(${test_target} PRIVATE
+      "${CMAKE_CURRENT_SOURCE_DIR}"
+    )
+    target_compile_features(${test_target} PRIVATE cxx_std_20)
+    target_compile_options(${test_target} PRIVATE
+      -Wall
+      -Wextra
+      -Wpedantic
+      -Werror
+    )
+    target_link_libraries(${test_target} PRIVATE
+      GTest::gtest_main
+      Threads::Threads
+    )
+
+    gtest_discover_tests(${test_target})
+  endforeach()
 elseif(BUILD_TESTING)
   message(STATUS
-    "Test source tests/atomic_hash_map_test.cpp is absent; "
-    "skipping GTest target."
+    "No configured test sources are present; skipping GTest targets."
   )
 endif()
