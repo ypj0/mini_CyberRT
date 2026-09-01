@@ -67,6 +67,9 @@ endif()
 set(MINI_CYBERT_TEST_SOURCES
   tests/atomic_hash_map_test.cpp
   tests/atomic_rw_lock_test.cpp
+  tests/bounded_queue_test.cpp
+  tests/macros_test.cpp
+  tests/wait_strategy_test.cpp
 )
 
 if(BUILD_TESTING)
