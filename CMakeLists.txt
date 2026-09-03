@@ -68,7 +68,9 @@ set(MINI_CYBERT_TEST_SOURCES
   tests/atomic_hash_map_test.cpp
   tests/atomic_rw_lock_test.cpp
   tests/bounded_queue_test.cpp
+  tests/for_each_test.cpp
   tests/macros_test.cpp
+  tests/object_pool_test.cpp
   tests/thread_pool_test.cpp
   tests/wait_strategy_test.cpp
 )
@@ -124,6 +126,7 @@ if(MINI_CYBERT_AVAILABLE_TESTS)
     target_link_libraries(${test_target} PRIVATE
       GTest::gtest_main
       Threads::Threads
+      atomic
     )
 
     gtest_discover_tests(${test_target})
