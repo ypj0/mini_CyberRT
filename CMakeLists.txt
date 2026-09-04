@@ -11,6 +11,23 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 include(CTest)
 find_package(Threads REQUIRED)
 
+add_library(mini_cybert_log STATIC
+  log/logger.cpp
+)
+target_include_directories(mini_cybert_log PUBLIC
+  "${CMAKE_CURRENT_SOURCE_DIR}"
+)
+target_compile_features(mini_cybert_log PUBLIC cxx_std_20)
+target_compile_definitions(mini_cybert_log PUBLIC
+  CMW_PROJECT_ROOT="${CMAKE_CURRENT_SOURCE_DIR}"
+)
+target_compile_options(mini_cybert_log PRIVATE
+  -Wall
+  -Wextra
+  -Wpedantic
+  -Werror
+)
+
 # Keep Debug symbols enabled for the default single-config build.
 if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
   set(CMAKE_BUILD_TYPE Debug CACHE STRING "Build type" FORCE)
@@ -69,9 +86,12 @@ set(MINI_CYBERT_TEST_SOURCES
   tests/atomic_rw_lock_test.cpp
   tests/bounded_queue_test.cpp
   tests/for_each_test.cpp
+  tests/log_test.cpp
   tests/macros_test.cpp
   tests/object_pool_test.cpp
+  tests/signal_test.cpp
   tests/thread_pool_test.cpp
+  tests/unbounded_queue_test.cpp
   tests/wait_strategy_test.cpp
 )
 
@@ -128,6 +148,9 @@ if(MINI_CYBERT_AVAILABLE_TESTS)
       Threads::Threads
       atomic
     )
+    if(test_target STREQUAL "log_test")
+      target_link_libraries(${test_target} PRIVATE mini_cybert_log)
+    endif()
 
     gtest_discover_tests(${test_target})
   endforeach()
