@@ -1,6 +1,7 @@
 #ifndef CYBER_TIME_TIME_H_
 #define CYBER_TIME_TIME_H_
 
+#include <chrono>
 #include <cstdint>
 #include <ostream>
 #include <string>
@@ -45,7 +46,10 @@ class Time {
   bool operator<=(const Time &rhs) const;
 
  private:
-  uint64_t nanoseconds_ = 0;
+  using Nanoseconds =
+      std::chrono::duration<uint64_t, std::nano>;
+
+  Nanoseconds value_{0};
 };
 
 std::ostream &operator<<(std::ostream &os, const Time &rhs);

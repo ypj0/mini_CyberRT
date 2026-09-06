@@ -7,101 +7,106 @@ namespace cyber {
 namespace time {
 
 Duration::Duration(int64_t nanoseconds) {
-  nanoseconds_ = nanoseconds;
+  value_ = std::chrono::nanoseconds(nanoseconds);
 }
 
 Duration::Duration(int nanoseconds) {
-  nanoseconds_ = static_cast<int64_t>(nanoseconds);
+  value_ = std::chrono::nanoseconds(nanoseconds);
 }
 
 Duration::Duration(double seconds) {
-  nanoseconds_ = static_cast<int64_t>(seconds * 1000000000UL);
+  value_ = std::chrono::duration_cast<std::chrono::nanoseconds>(
+      std::chrono::duration<double>(seconds));
 }
 
 Duration::Duration(uint32_t seconds, uint32_t nanoseconds) {
-  nanoseconds_ =
-      static_cast<uint64_t>(seconds) * 1000000000UL + nanoseconds;
+  value_ = std::chrono::seconds(seconds) + std::chrono::nanoseconds(nanoseconds);
 }
 
 Duration::Duration(const Duration &other) {
-  nanoseconds_ = other.nanoseconds_;
+  value_ = other.value_;
 }
 
 Duration &Duration::operator=(const Duration &other) {
-  this->nanoseconds_ = other.nanoseconds_;
+  this->value_ = other.value_;
   return *this;
 }
 
 double Duration::ToSecond() const {
-  return static_cast<double>(nanoseconds_) / 1000000000UL;
+  return std::chrono::duration<double>(value_).count();
 }
 
 int64_t Duration::ToNanosecond() const {
-  return nanoseconds_;
+  return value_.count();
 }
 
 bool Duration::IsZero() const {
-  return nanoseconds_ == 0;
+  return value_ == std::chrono::nanoseconds::zero();
 }
 
 void Duration::Sleep() const {
-  auto sleep_time = std::chrono::nanoseconds(nanoseconds_);
-  std::this_thread::sleep_for(sleep_time);
+  std::this_thread::sleep_for(value_);
 }
 
 Duration Duration::operator+(const Duration &rhs) const {
-  return Duration(nanoseconds_ + rhs.nanoseconds_);
+  return Duration((value_ + rhs.value_).count());
 }
 
 Duration Duration::operator-(const Duration &rhs) const {
-  return Duration(nanoseconds_ - rhs.nanoseconds_);
+  return Duration((value_ - rhs.value_).count());
 }
 
 Duration Duration::operator-() const {
-  return Duration(-nanoseconds_);
+  return Duration((-value_).count());
 }
 
 Duration Duration::operator*(double scale) const {
-  return Duration(int64_t(static_cast<double>(nanoseconds_) * scale));
+  const auto scaled =
+      std::chrono::duration<double>(value_) * scale;
+  return Duration(std::chrono::duration_cast<std::chrono::nanoseconds>(
+                      scaled)
+                      .count());
 }
 
 Duration &Duration::operator+=(const Duration &rhs) {
-  *this = *this + rhs;
+  value_ += rhs.value_;
   return *this;
 }
 
 Duration &Duration::operator-=(const Duration &rhs) {
-  *this = *this - rhs;
+  value_ -= rhs.value_;
   return *this;
 }
 
 Duration &Duration::operator*=(double scale) {
-  *this = Duration(int64_t(static_cast<double>(nanoseconds_) * scale));
+  const auto scaled =
+      std::chrono::duration<double>(value_) * scale;
+  value_ = std::chrono::duration_cast<std::chrono::nanoseconds>(scaled);
   return *this;
 }
 
 bool Duration::operator==(const Duration &rhs) const {
-  return nanoseconds_ == rhs.nanoseconds_;
+  return value_ == rhs.value_;
 }
 
 bool Duration::operator!=(const Duration &rhs) const {
-  return nanoseconds_ != rhs.nanoseconds_;
+  return value_ != rhs.value_;
 }
 
 bool Duration::operator>(const Duration &rhs) const {
-  return nanoseconds_ > rhs.nanoseconds_;
+  return value_ > rhs.value_;
 }
 
 bool Duration::operator<(const Duration &rhs) const {
-  return nanoseconds_ < rhs.nanoseconds_;
+  return value_ < rhs.value_;
 }
 
 bool Duration::operator>=(const Duration &rhs) const {
-  return nanoseconds_ >= rhs.nanoseconds_;
+  return value_ >= rhs.value_;
 }
 
 bool Duration::operator<=(const Duration &rhs) const {
-  return nanoseconds_ <= rhs.nanoseconds_;
+  return value_ <= rhs.value_;
 }
 
 }  // namespace time

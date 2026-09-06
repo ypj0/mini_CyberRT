@@ -1,6 +1,7 @@
 #ifndef CYBER_TIME_RATE_H_
 #define CYBER_TIME_RATE_H_
 
+#include <chrono>
 #include <cstdint>
 
 #include "time/duration.h"
@@ -17,12 +18,14 @@ class Rate {
   void Sleep();
   void Reset();
   Duration CycleTime() const;
-  Duration ExpectedCycleTime() const { return expected_cycle_time_; }
+  Duration ExpectedCycleTime() const {
+    return Duration(expected_cycle_time_.count());
+  }
 
  private:
-  Time start_;
-  Duration expected_cycle_time_;
-  Duration actual_cycle_time_;
+  std::chrono::steady_clock::time_point start_;
+  std::chrono::nanoseconds expected_cycle_time_{0};
+  std::chrono::nanoseconds actual_cycle_time_{0};
 };
 
 }  // namespace time

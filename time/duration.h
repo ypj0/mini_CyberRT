@@ -1,6 +1,7 @@
 #ifndef CYBER_TIME_DURATION_H_
 #define CYBER_TIME_DURATION_H_
 
+#include <chrono>
 #include <cstdint>
 #include <iostream>
 
@@ -39,7 +40,7 @@ class Duration {
   bool operator<=(const Duration &rhs) const;
 
  private:
-  int64_t nanoseconds_ = 0;
+  std::chrono::nanoseconds value_{0};
 };
 
 }  // namespace time

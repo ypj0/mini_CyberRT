@@ -1,47 +1,53 @@
 #include "time/rate.h"
 
 #include <iostream>
+#include <thread>
 
 namespace cyber {
 namespace time {
 
 Rate::Rate(double frequency)
-    : start_(Time::Now()),
-      expected_cycle_time_(1.0 / frequency),
-      actual_cycle_time_(0.0) {}
+    : start_(std::chrono::steady_clock::now()),
+      expected_cycle_time_(
+          std::chrono::duration_cast<std::chrono::nanoseconds>(
+              std::chrono::duration<double>(1.0 / frequency))),
+      actual_cycle_time_(std::chrono::nanoseconds::zero()) {}
 
 Rate::Rate(uint64_t nanoseconds)
-    : start_(Time::Now()),
-      expected_cycle_time_(static_cast<int64_t>(nanoseconds)),
-      actual_cycle_time_(0.0) {}
+    : start_(std::chrono::steady_clock::now()),
+      expected_cycle_time_(std::chrono::nanoseconds(nanoseconds)),
+      actual_cycle_time_(std::chrono::nanoseconds::zero()) {}
 
 Rate::Rate(const Duration &duration)
-    : start_(Time::Now()),
-      expected_cycle_time_(duration),
-      actual_cycle_time_(0.0) {}
+    : start_(std::chrono::steady_clock::now()),
+      expected_cycle_time_(
+          std::chrono::nanoseconds(duration.ToNanosecond())),
+      actual_cycle_time_(std::chrono::nanoseconds::zero()) {}
 
 Duration Rate::CycleTime() const {
-  return actual_cycle_time_;
+  return Duration(actual_cycle_time_.count());
 }
 
 void Rate::Reset() {
-  start_ = Time::Now();
+  start_ = std::chrono::steady_clock::now();
 }
 
 void Rate::Sleep() {
-  Time expected_end = start_ + expected_cycle_time_;
-  Time actual_end = Time::Now();
+  auto expected_end = start_ + expected_cycle_time_;
+  auto actual_end = std::chrono::steady_clock::now();
 
   if (actual_end < start_) {
     std::cout << "Detect backward jumps in time" << std::endl;
     expected_end = actual_end + expected_cycle_time_;
   }
 
-  Duration sleep_time = expected_end - actual_end;
-  actual_cycle_time_ = actual_end - start_;
+  auto sleep_time = expected_end - actual_end;
+  actual_cycle_time_ =
+      std::chrono::duration_cast<std::chrono::nanoseconds>(
+          actual_end - start_);
   start_ = expected_end;
 
-  if (sleep_time < Duration(0.0)) {
+  if (sleep_time < std::chrono::nanoseconds::zero()) {
     std::cout << "Detect forward jumps in time" << std::endl;
     if (actual_end > expected_end + expected_cycle_time_) {
       start_ = actual_end;
@@ -49,7 +55,7 @@ void Rate::Sleep() {
     return;
   }
 
-  Time::SleepUntil(expected_end);
+  std::this_thread::sleep_until(expected_end);
 }
 
 }  // namespace time
