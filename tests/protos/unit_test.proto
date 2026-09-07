@@ -1,0 +1,16 @@
+syntax = "proto2";
+
+// 测试命名空间与项目保持一致；不在生产库中引用这个文件。
+package cyber.message.proto;
+
+message UnitTest {
+  optional string class_name = 1;
+  optional string case_name = 2;
+}
+
+message Chatter {
+  optional uint64 timestamp = 1;
+  optional uint64 lidar_timestamp = 2;
+  optional uint64 seq = 3;
+  optional bytes content = 4;
+}

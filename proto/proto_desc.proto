@@ -1,0 +1,11 @@
+syntax = "proto2";
+
+// ProtobufFactory 用这个结构保存“一个文件描述符及其全部依赖”。
+// desc 字段本身是序列化后的 google::protobuf::FileDescriptorProto；
+// dependencies 中可以继续包含依赖文件的 ProtoDesc，因此可以递归传递。
+package cyber.proto;
+
+message ProtoDesc {
+  optional bytes desc = 1;
+  repeated ProtoDesc dependencies = 2;
+}

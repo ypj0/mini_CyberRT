@@ -1,0 +1,1399 @@
+{
+  "type": "drawnix",
+  "version": 1,
+  "source": "web",
+  "elements": [
+    {
+      "id": "m1qk1",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "children": [
+          {
+            "text": "",
+            "color": "#000000"
+          }
+        ],
+        "type": "paragraph",
+        "align": "center"
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          400,
+          720
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#000000",
+      "strokeWidth": 2
+    },
+    {
+      "id": "m2x9z",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "children": [
+          {
+            "text": "",
+            "color": "#000000"
+          }
+        ],
+        "type": "paragraph",
+        "align": "center"
+      },
+      "points": [
+        [
+          600,
+          0
+        ],
+        [
+          1000,
+          720
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#000000",
+      "strokeWidth": 2
+    },
+    {
+      "id": "m3qdo",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "children": [
+          {
+            "text": "",
+            "color": "#000000"
+          }
+        ],
+        "type": "paragraph",
+        "align": "center"
+      },
+      "points": [
+        [
+          1200,
+          0
+        ],
+        [
+          1600,
+          720
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#000000",
+      "strokeWidth": 2
+    },
+    {
+      "id": "m42n9",
+      "type": "geometry",
+      "shape": "text",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "children": [
+          {
+            "text": "1. 已编译 Chatter 类的进程",
+            "color": "#000000"
+          }
+        ],
+        "type": "paragraph"
+      },
+      "points": [
+        [
+          97,
+          10
+        ],
+        [
+          303,
+          30
+        ]
+      ],
+      "autoSize": true
+    },
+    {
+      "id": "m5032",
+      "type": "geometry",
+      "shape": "text",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "children": [
+          {
+            "text": "2. Descriptor 提取与传递",
+            "color": "#000000"
+          }
+        ],
+        "type": "paragraph"
+      },
+      "points": [
+        [
+          703,
+          10
+        ],
+        [
+          897,
+          30
+        ]
+      ],
+      "autoSize": true
+    },
+    {
+      "id": "m67vl",
+      "type": "geometry",
+      "shape": "text",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "children": [
+          {
+            "text": "3. 不知道 Chatter 类的动态工具",
+            "color": "#000000"
+          }
+        ],
+        "type": "paragraph"
+      },
+      "points": [
+        [
+          1283,
+          10
+        ],
+        [
+          1517,
+          30
+        ]
+      ],
+      "autoSize": true
+    },
+    {
+      "id": "m736v",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "children": [
+          {
+            "text": ".proto 消息定义\nChatter / UnitTest",
+            "color": "#000000"
+          }
+        ],
+        "type": "paragraph",
+        "align": "center"
+      },
+      "points": [
+        [
+          40,
+          55
+        ],
+        [
+          360,
+          115
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#000000",
+      "strokeWidth": 2
+    },
+    {
+      "id": "m8w6u",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "children": [
+          {
+            "text": "protoc 代码生成",
+            "color": "#000000"
+          }
+        ],
+        "type": "paragraph",
+        "align": "center"
+      },
+      "points": [
+        [
+          40,
+          145
+        ],
+        [
+          360,
+          200
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#000000",
+      "strokeWidth": 2
+    },
+    {
+      "id": "m97kj",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "children": [
+          {
+            "text": "生成 C++ 类\n字段读写 / Serialize / Parse / descriptor()",
+            "color": "#000000"
+          }
+        ],
+        "type": "paragraph",
+        "align": "center"
+      },
+      "points": [
+        [
+          40,
+          230
+        ],
+        [
+          360,
+          300
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#000000",
+      "strokeWidth": 2
+    },
+    {
+      "id": "magpe",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "children": [
+          {
+            "text": "消息对象\nproto::Chatter",
+            "color": "#000000"
+          }
+        ],
+        "type": "paragraph",
+        "align": "center"
+      },
+      "points": [
+        [
+          40,
+          340
+        ],
+        [
+          360,
+          405
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#000000",
+      "strokeWidth": 2
+    },
+    {
+      "id": "mbe80",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "children": [
+          {
+            "text": "Protobuf 字节流\n字段编号 + 值",
+            "color": "#000000"
+          }
+        ],
+        "type": "paragraph",
+        "align": "center"
+      },
+      "points": [
+        [
+          40,
+          445
+        ],
+        [
+          360,
+          510
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#000000",
+      "strokeWidth": 2
+    },
+    {
+      "id": "mc2i4",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "children": [
+          {
+            "text": "恢复后的消息对象\nproto::Chatter",
+            "color": "#000000"
+          }
+        ],
+        "type": "paragraph",
+        "align": "center"
+      },
+      "points": [
+        [
+          40,
+          550
+        ],
+        [
+          360,
+          615
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#000000",
+      "strokeWidth": 2
+    },
+    {
+      "id": "mdsmb",
+      "type": "arrow-line",
+      "shape": "straight",
+      "source": {
+        "marker": "none",
+        "boundId": "m736v",
+        "connection": [
+          0.5,
+          1
+        ]
+      },
+      "target": {
+        "marker": "arrow",
+        "boundId": "m8w6u",
+        "connection": [
+          0.5,
+          0
+        ]
+      },
+      "texts": [],
+      "opacity": 1,
+      "points": [
+        [
+          200,
+          115
+        ],
+        [
+          200,
+          145
+        ]
+      ],
+      "strokeWidth": 2,
+      "strokeColor": "#000000"
+    },
+    {
+      "id": "mey12",
+      "type": "arrow-line",
+      "shape": "straight",
+      "source": {
+        "marker": "none",
+        "boundId": "m8w6u",
+        "connection": [
+          0.5,
+          1
+        ]
+      },
+      "target": {
+        "marker": "arrow",
+        "boundId": "m97kj",
+        "connection": [
+          0.5,
+          0
+        ]
+      },
+      "texts": [],
+      "opacity": 1,
+      "points": [
+        [
+          200,
+          200
+        ],
+        [
+          200,
+          230
+        ]
+      ],
+      "strokeWidth": 2,
+      "strokeColor": "#000000"
+    },
+    {
+      "id": "mf3ch",
+      "type": "arrow-line",
+      "shape": "straight",
+      "source": {
+        "marker": "none",
+        "boundId": "m97kj",
+        "connection": [
+          0.5,
+          1
+        ]
+      },
+      "target": {
+        "marker": "arrow",
+        "boundId": "magpe",
+        "connection": [
+          0.5,
+          0
+        ]
+      },
+      "texts": [
+        {
+          "position": 0.5,
+          "text": {
+            "children": [
+              {
+                "text": "创建对象",
+                "color": "#000000"
+              }
+            ],
+            "type": "paragraph"
+          },
+          "width": 70,
+          "height": 24
+        }
+      ],
+      "opacity": 1,
+      "points": [
+        [
+          200,
+          300
+        ],
+        [
+          200,
+          340
+        ]
+      ],
+      "strokeWidth": 2,
+      "strokeColor": "#000000"
+    },
+    {
+      "id": "mgw4f",
+      "type": "arrow-line",
+      "shape": "straight",
+      "source": {
+        "marker": "none",
+        "boundId": "magpe",
+        "connection": [
+          0.5,
+          1
+        ]
+      },
+      "target": {
+        "marker": "arrow",
+        "boundId": "mbe80",
+        "connection": [
+          0.5,
+          0
+        ]
+      },
+      "texts": [
+        {
+          "position": 0.5,
+          "text": {
+            "children": [
+              {
+                "text": "SerializeToString",
+                "color": "#000000"
+              }
+            ],
+            "type": "paragraph"
+          },
+          "width": 148,
+          "height": 24
+        }
+      ],
+      "opacity": 1,
+      "points": [
+        [
+          200,
+          405
+        ],
+        [
+          200,
+          445
+        ]
+      ],
+      "strokeWidth": 2,
+      "strokeColor": "#000000"
+    },
+    {
+      "id": "mhc46",
+      "type": "arrow-line",
+      "shape": "straight",
+      "source": {
+        "marker": "none",
+        "boundId": "mbe80",
+        "connection": [
+          0.5,
+          1
+        ]
+      },
+      "target": {
+        "marker": "arrow",
+        "boundId": "mc2i4",
+        "connection": [
+          0.5,
+          0
+        ]
+      },
+      "texts": [
+        {
+          "position": 0.5,
+          "text": {
+            "children": [
+              {
+                "text": "ParseFromString",
+                "color": "#000000"
+              }
+            ],
+            "type": "paragraph"
+          },
+          "width": 132,
+          "height": 24
+        }
+      ],
+      "opacity": 1,
+      "points": [
+        [
+          200,
+          510
+        ],
+        [
+          200,
+          550
+        ]
+      ],
+      "strokeWidth": 2,
+      "strokeColor": "#000000"
+    },
+    {
+      "id": "mi9n9",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "children": [
+          {
+            "text": "Descriptor\n消息名 / 字段 / 类型",
+            "color": "#000000"
+          }
+        ],
+        "type": "paragraph",
+        "align": "center"
+      },
+      "points": [
+        [
+          640,
+          230
+        ],
+        [
+          960,
+          300
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#000000",
+      "strokeWidth": 2
+    },
+    {
+      "id": "mjnut",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "children": [
+          {
+            "text": "GetDescriptorString\n序列化 Descriptor",
+            "color": "#000000"
+          }
+        ],
+        "type": "paragraph",
+        "align": "center"
+      },
+      "points": [
+        [
+          640,
+          340
+        ],
+        [
+          960,
+          405
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#000000",
+      "strokeWidth": 2
+    },
+    {
+      "id": "mk3y5",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "children": [
+          {
+            "text": "message_type + proto_desc\n类型名与结构描述",
+            "color": "#000000"
+          }
+        ],
+        "type": "paragraph",
+        "align": "center"
+      },
+      "points": [
+        [
+          640,
+          445
+        ],
+        [
+          960,
+          510
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#000000",
+      "strokeWidth": 2
+    },
+    {
+      "id": "mlz3j",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "children": [
+          {
+            "text": "RoleAttributes / Record\n保存并传给工具",
+            "color": "#000000"
+          }
+        ],
+        "type": "paragraph",
+        "align": "center"
+      },
+      "points": [
+        [
+          640,
+          550
+        ],
+        [
+          960,
+          615
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#000000",
+      "strokeWidth": 2
+    },
+    {
+      "id": "mm5x8",
+      "type": "arrow-line",
+      "shape": "straight",
+      "source": {
+        "marker": "none",
+        "boundId": "mi9n9",
+        "connection": [
+          0.5,
+          1
+        ]
+      },
+      "target": {
+        "marker": "arrow",
+        "boundId": "mjnut",
+        "connection": [
+          0.5,
+          0
+        ]
+      },
+      "texts": [],
+      "opacity": 1,
+      "points": [
+        [
+          800,
+          300
+        ],
+        [
+          800,
+          340
+        ]
+      ],
+      "strokeWidth": 2,
+      "strokeColor": "#000000"
+    },
+    {
+      "id": "mn0vz",
+      "type": "arrow-line",
+      "shape": "straight",
+      "source": {
+        "marker": "none",
+        "boundId": "mjnut",
+        "connection": [
+          0.5,
+          1
+        ]
+      },
+      "target": {
+        "marker": "arrow",
+        "boundId": "mk3y5",
+        "connection": [
+          0.5,
+          0
+        ]
+      },
+      "texts": [],
+      "opacity": 1,
+      "points": [
+        [
+          800,
+          405
+        ],
+        [
+          800,
+          445
+        ]
+      ],
+      "strokeWidth": 2,
+      "strokeColor": "#000000"
+    },
+    {
+      "id": "modr8",
+      "type": "arrow-line",
+      "shape": "straight",
+      "source": {
+        "marker": "none",
+        "boundId": "mk3y5",
+        "connection": [
+          0.5,
+          1
+        ]
+      },
+      "target": {
+        "marker": "arrow",
+        "boundId": "mlz3j",
+        "connection": [
+          0.5,
+          0
+        ]
+      },
+      "texts": [],
+      "opacity": 1,
+      "points": [
+        [
+          800,
+          510
+        ],
+        [
+          800,
+          550
+        ]
+      ],
+      "strokeWidth": 2,
+      "strokeColor": "#000000"
+    },
+    {
+      "id": "mp68p",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "children": [
+          {
+            "text": "工具输入\nbytes + type + proto_desc",
+            "color": "#000000"
+          }
+        ],
+        "type": "paragraph",
+        "align": "center"
+      },
+      "points": [
+        [
+          1240,
+          50
+        ],
+        [
+          1560,
+          115
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#000000",
+      "strokeWidth": 2
+    },
+    {
+      "id": "mqyeo",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "children": [
+          {
+            "text": "ProtobufFactory::RegisterMessage\n注册 Descriptor",
+            "color": "#000000"
+          }
+        ],
+        "type": "paragraph",
+        "align": "center"
+      },
+      "points": [
+        [
+          1240,
+          145
+        ],
+        [
+          1560,
+          200
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#000000",
+      "strokeWidth": 2
+    },
+    {
+      "id": "mr40w",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "children": [
+          {
+            "text": "DescriptorPool\n按类型名保存 Descriptor",
+            "color": "#000000"
+          }
+        ],
+        "type": "paragraph",
+        "align": "center"
+      },
+      "points": [
+        [
+          1240,
+          230
+        ],
+        [
+          1560,
+          285
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#000000",
+      "strokeWidth": 2
+    },
+    {
+      "id": "ms49m",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "children": [
+          {
+            "text": "FindMessageTypeByName\n按类型名查找",
+            "color": "#000000"
+          }
+        ],
+        "type": "paragraph",
+        "align": "center"
+      },
+      "points": [
+        [
+          1240,
+          315
+        ],
+        [
+          1560,
+          370
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#000000",
+      "strokeWidth": 2
+    },
+    {
+      "id": "mt8le",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "children": [
+          {
+            "text": "DynamicMessageFactory\n创建动态消息原型",
+            "color": "#000000"
+          }
+        ],
+        "type": "paragraph",
+        "align": "center"
+      },
+      "points": [
+        [
+          1240,
+          400
+        ],
+        [
+          1560,
+          455
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#000000",
+      "strokeWidth": 2
+    },
+    {
+      "id": "muxqe",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "children": [
+          {
+            "text": "DynamicMessage\n通用消息对象",
+            "color": "#000000"
+          }
+        ],
+        "type": "paragraph",
+        "align": "center"
+      },
+      "points": [
+        [
+          1240,
+          485
+        ],
+        [
+          1560,
+          540
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#000000",
+      "strokeWidth": 2
+    },
+    {
+      "id": "mv715",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "children": [
+          {
+            "text": "ParseFromString\n解析 Protobuf 字节",
+            "color": "#000000"
+          }
+        ],
+        "type": "paragraph",
+        "align": "center"
+      },
+      "points": [
+        [
+          1240,
+          570
+        ],
+        [
+          1560,
+          625
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#000000",
+      "strokeWidth": 2
+    },
+    {
+      "id": "mwovy",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "children": [
+          {
+            "text": "Reflection\n按字段名 / 编号读取",
+            "color": "#000000"
+          }
+        ],
+        "type": "paragraph",
+        "align": "center"
+      },
+      "points": [
+        [
+          1240,
+          655
+        ],
+        [
+          1560,
+          710
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#000000",
+      "strokeWidth": 2
+    },
+    {
+      "id": "mxfcz",
+      "type": "arrow-line",
+      "shape": "straight",
+      "source": {
+        "marker": "none",
+        "boundId": "mp68p",
+        "connection": [
+          0.5,
+          1
+        ]
+      },
+      "target": {
+        "marker": "arrow",
+        "boundId": "mqyeo",
+        "connection": [
+          0.5,
+          0
+        ]
+      },
+      "texts": [],
+      "opacity": 1,
+      "points": [
+        [
+          1400,
+          115
+        ],
+        [
+          1400,
+          145
+        ]
+      ],
+      "strokeWidth": 2,
+      "strokeColor": "#000000"
+    },
+    {
+      "id": "myyak",
+      "type": "arrow-line",
+      "shape": "straight",
+      "source": {
+        "marker": "none",
+        "boundId": "mqyeo",
+        "connection": [
+          0.5,
+          1
+        ]
+      },
+      "target": {
+        "marker": "arrow",
+        "boundId": "mr40w",
+        "connection": [
+          0.5,
+          0
+        ]
+      },
+      "texts": [],
+      "opacity": 1,
+      "points": [
+        [
+          1400,
+          200
+        ],
+        [
+          1400,
+          230
+        ]
+      ],
+      "strokeWidth": 2,
+      "strokeColor": "#000000"
+    },
+    {
+      "id": "mz7yb",
+      "type": "arrow-line",
+      "shape": "straight",
+      "source": {
+        "marker": "none",
+        "boundId": "mr40w",
+        "connection": [
+          0.5,
+          1
+        ]
+      },
+      "target": {
+        "marker": "arrow",
+        "boundId": "ms49m",
+        "connection": [
+          0.5,
+          0
+        ]
+      },
+      "texts": [],
+      "opacity": 1,
+      "points": [
+        [
+          1400,
+          285
+        ],
+        [
+          1400,
+          315
+        ]
+      ],
+      "strokeWidth": 2,
+      "strokeColor": "#000000"
+    },
+    {
+      "id": "m101hx",
+      "type": "arrow-line",
+      "shape": "straight",
+      "source": {
+        "marker": "none",
+        "boundId": "ms49m",
+        "connection": [
+          0.5,
+          1
+        ]
+      },
+      "target": {
+        "marker": "arrow",
+        "boundId": "mt8le",
+        "connection": [
+          0.5,
+          0
+        ]
+      },
+      "texts": [],
+      "opacity": 1,
+      "points": [
+        [
+          1400,
+          370
+        ],
+        [
+          1400,
+          400
+        ]
+      ],
+      "strokeWidth": 2,
+      "strokeColor": "#000000"
+    },
+    {
+      "id": "m115fu",
+      "type": "arrow-line",
+      "shape": "straight",
+      "source": {
+        "marker": "none",
+        "boundId": "mt8le",
+        "connection": [
+          0.5,
+          1
+        ]
+      },
+      "target": {
+        "marker": "arrow",
+        "boundId": "muxqe",
+        "connection": [
+          0.5,
+          0
+        ]
+      },
+      "texts": [],
+      "opacity": 1,
+      "points": [
+        [
+          1400,
+          455
+        ],
+        [
+          1400,
+          485
+        ]
+      ],
+      "strokeWidth": 2,
+      "strokeColor": "#000000"
+    },
+    {
+      "id": "m12a3u",
+      "type": "arrow-line",
+      "shape": "straight",
+      "source": {
+        "marker": "none",
+        "boundId": "muxqe",
+        "connection": [
+          0.5,
+          1
+        ]
+      },
+      "target": {
+        "marker": "arrow",
+        "boundId": "mv715",
+        "connection": [
+          0.5,
+          0
+        ]
+      },
+      "texts": [],
+      "opacity": 1,
+      "points": [
+        [
+          1400,
+          540
+        ],
+        [
+          1400,
+          570
+        ]
+      ],
+      "strokeWidth": 2,
+      "strokeColor": "#000000"
+    },
+    {
+      "id": "m1317o",
+      "type": "arrow-line",
+      "shape": "straight",
+      "source": {
+        "marker": "none",
+        "boundId": "mv715",
+        "connection": [
+          0.5,
+          1
+        ]
+      },
+      "target": {
+        "marker": "arrow",
+        "boundId": "mwovy",
+        "connection": [
+          0.5,
+          0
+        ]
+      },
+      "texts": [],
+      "opacity": 1,
+      "points": [
+        [
+          1400,
+          625
+        ],
+        [
+          1400,
+          655
+        ]
+      ],
+      "strokeWidth": 2,
+      "strokeColor": "#000000"
+    },
+    {
+      "id": "m145bv",
+      "type": "arrow-line",
+      "shape": "straight",
+      "source": {
+        "marker": "none",
+        "boundId": "m1qk1",
+        "connection": [
+          1,
+          0.37
+        ]
+      },
+      "target": {
+        "marker": "arrow",
+        "boundId": "m2x9z",
+        "connection": [
+          0,
+          0.37
+        ]
+      },
+      "texts": [
+        {
+          "position": 0.5,
+          "text": {
+            "children": [
+              {
+                "text": "descriptor() 返回\nDescriptor*",
+                "color": "#000000"
+              }
+            ],
+            "type": "paragraph"
+          },
+          "width": 144,
+          "height": 44
+        }
+      ],
+      "opacity": 1,
+      "points": [
+        [
+          400,
+          266.4
+        ],
+        [
+          600,
+          266.4
+        ]
+      ],
+      "strokeWidth": 2,
+      "strokeColor": "#000000",
+      "strokeStyle": "dotted"
+    },
+    {
+      "id": "m15siy",
+      "type": "arrow-line",
+      "shape": "straight",
+      "source": {
+        "marker": "none",
+        "boundId": "m2x9z",
+        "connection": [
+          1,
+          0.37
+        ]
+      },
+      "target": {
+        "marker": "arrow",
+        "boundId": "m3qdo",
+        "connection": [
+          0,
+          0.37
+        ]
+      },
+      "texts": [
+        {
+          "position": 0.5,
+          "text": {
+            "children": [
+              {
+                "text": "类型名 + Descriptor\n消息字节",
+                "color": "#000000"
+              }
+            ],
+            "type": "paragraph"
+          },
+          "width": 158,
+          "height": 44
+        }
+      ],
+      "opacity": 1,
+      "points": [
+        [
+          1000,
+          266.4
+        ],
+        [
+          1200,
+          266.4
+        ]
+      ],
+      "strokeWidth": 2,
+      "strokeColor": "#000000"
+    }
+  ],
+  "viewport": {
+    "zoom": 1.3398163947377146,
+    "origination": [
+      -173.74622328402472,
+      -182.67061756575714
+    ]
+  },
+  "theme": {
+    "themeColorMode": "default"
+  }
+}

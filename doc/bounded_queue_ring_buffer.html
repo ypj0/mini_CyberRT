@@ -1,0 +1,874 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BoundedQueue 环形缓冲区可视化</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --panel: #ffffff;
+      --ink: #172033;
+      --muted: #667085;
+      --line: #d9e0ea;
+      --blue: #2563eb;
+      --blue-soft: #dbeafe;
+      --green: #15803d;
+      --green-soft: #dcfce7;
+      --amber: #b45309;
+      --amber-soft: #fef3c7;
+      --red: #b42318;
+      --red-soft: #fee4e2;
+      --gray-soft: #eef2f6;
+      --shadow: 0 14px 38px rgba(23, 32, 51, 0.09);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 10% 0%, #e8efff 0, transparent 34rem),
+        var(--bg);
+      font: 15px/1.6 "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+
+    header {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 38px 24px 18px;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: clamp(26px, 4vw, 42px);
+      letter-spacing: -0.03em;
+    }
+
+    .subtitle {
+      max-width: 920px;
+      margin: 0;
+      color: var(--muted);
+      font-size: 16px;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.55fr) minmax(310px, 0.8fr);
+      gap: 20px;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 24px 28px;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .visual-panel {
+      padding: 22px;
+    }
+
+    .control-panel {
+      padding: 20px;
+      align-self: start;
+      position: sticky;
+      top: 18px;
+    }
+
+    h2 {
+      margin: 0 0 14px;
+      font-size: 20px;
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(92px, 1fr));
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .metric {
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      background: #fbfcfe;
+    }
+
+    .metric span {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .metric strong {
+      display: block;
+      margin-top: 4px;
+      font-size: 24px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .ring-wrap {
+      position: relative;
+      width: min(100%, 430px);
+      aspect-ratio: 1;
+      margin: 8px auto 24px;
+    }
+
+    .ring-center {
+      position: absolute;
+      inset: 31%;
+      display: grid;
+      place-content: center;
+      text-align: center;
+      border: 1px solid var(--line);
+      border-radius: 50%;
+      background: linear-gradient(140deg, #f8fbff, #eef5ff);
+    }
+
+    .ring-center strong {
+      font-size: 21px;
+    }
+
+    .ring-center span {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .ring-slot {
+      position: absolute;
+      width: 76px;
+      min-height: 76px;
+      padding: 7px;
+      border: 2px solid var(--line);
+      border-radius: 14px;
+      background: var(--gray-soft);
+      transform: translate(-50%, -50%);
+      text-align: center;
+      transition: transform 160ms ease, border-color 160ms ease,
+        background 160ms ease;
+    }
+
+    .ring-slot:hover {
+      transform: translate(-50%, -50%) scale(1.07);
+      z-index: 3;
+    }
+
+    .ring-slot.committed {
+      border-color: var(--green);
+      background: var(--green-soft);
+    }
+
+    .ring-slot.reserved {
+      border-color: var(--amber);
+      background: var(--amber-soft);
+    }
+
+    .ring-slot.head {
+      box-shadow: inset 0 0 0 3px var(--blue);
+    }
+
+    .ring-slot.tail {
+      border-style: dashed;
+      border-width: 3px;
+      border-color: #ea580c;
+    }
+
+    .ring-slot.commit {
+      outline: 2px solid #7c3aed;
+      outline-offset: 3px;
+    }
+
+    .slot-index {
+      color: var(--muted);
+      font-size: 11px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .slot-seq {
+      margin-top: 1px;
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .slot-value {
+      margin-top: 5px;
+      overflow: hidden;
+      font-weight: 800;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .badges {
+      min-height: 18px;
+      margin-top: 4px;
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+    }
+
+    .badge {
+      display: inline-block;
+      margin: 1px;
+      padding: 1px 4px;
+      border-radius: 999px;
+      color: white;
+    }
+
+    .badge.h {
+      background: var(--blue);
+    }
+
+    .badge.t {
+      background: #ea580c;
+    }
+
+    .badge.c {
+      background: #7c3aed;
+    }
+
+    .logical-lane {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      padding: 10px 2px 18px;
+    }
+
+    .logical-node {
+      position: relative;
+      flex: 0 0 auto;
+      min-width: 68px;
+      padding: 9px 8px;
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      background: #fbfcfe;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .logical-node.committed {
+      border-color: var(--green);
+      background: var(--green-soft);
+    }
+
+    .logical-node.reserved {
+      border-color: var(--amber);
+      background: var(--amber-soft);
+    }
+
+    .logical-node .markers {
+      margin-top: 3px;
+      color: var(--muted);
+      font-size: 10px;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .legend i {
+      display: inline-block;
+      width: 11px;
+      height: 11px;
+      margin-right: 5px;
+      border: 2px solid;
+      border-radius: 3px;
+      vertical-align: -1px;
+    }
+
+    label {
+      display: block;
+      margin: 12px 0 6px;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    select,
+    input {
+      width: 100%;
+      padding: 10px 11px;
+      color: var(--ink);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: white;
+      font: inherit;
+    }
+
+    .button-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+      margin-top: 14px;
+    }
+
+    button {
+      padding: 10px 11px;
+      color: var(--ink);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: white;
+      cursor: pointer;
+      font: inherit;
+      font-weight: 700;
+      transition: transform 120ms ease, box-shadow 120ms ease;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px rgba(23, 32, 51, 0.1);
+    }
+
+    button.primary {
+      color: white;
+      border-color: var(--blue);
+      background: var(--blue);
+    }
+
+    button.warn {
+      color: #9a3412;
+      border-color: #fdba74;
+      background: #fff7ed;
+    }
+
+    button.danger {
+      color: var(--red);
+      border-color: #fda29b;
+      background: var(--red-soft);
+    }
+
+    .formula {
+      min-height: 74px;
+      margin-top: 14px;
+      padding: 11px;
+      overflow-wrap: anywhere;
+      border: 1px solid #c7d7fe;
+      border-radius: 11px;
+      background: #eff6ff;
+      color: #1e3a8a;
+      font: 13px/1.55 ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+
+    .log {
+      max-height: 280px;
+      margin-top: 14px;
+      padding: 0;
+      overflow-y: auto;
+      list-style: none;
+      border-top: 1px solid var(--line);
+    }
+
+    .log li {
+      padding: 9px 2px;
+      border-bottom: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .notes {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 24px 52px;
+    }
+
+    .note {
+      padding: 18px;
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      background: rgba(255, 255, 255, 0.78);
+    }
+
+    .note h3 {
+      margin: 0 0 7px;
+      font-size: 17px;
+    }
+
+    .note p {
+      margin: 0;
+      color: var(--muted);
+    }
+
+    code {
+      padding: 1px 5px;
+      border-radius: 5px;
+      background: #edf1f7;
+      color: #26344a;
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+
+    @media (max-width: 900px) {
+      .layout,
+      .notes {
+        grid-template-columns: 1fr;
+      }
+
+      .control-panel {
+        position: static;
+      }
+
+      .metrics {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>BoundedQueue：head、tail、commit 与 GetIndex</h1>
+    <p class="subtitle">
+      head 和 tail 是逻辑序列边界，不是固定节点。生产者先推进 tail 预留槽位，
+      写入完成后推进 commit，消费者只能读取 commit 之前的数据。
+    </p>
+  </header>
+
+  <main class="layout">
+    <section class="panel visual-panel">
+      <h2>环形物理数组</h2>
+      <div class="metrics">
+        <div class="metric"><span>head_</span><strong id="headValue">0</strong></div>
+        <div class="metric"><span>tail_</span><strong id="tailValue">1</strong></div>
+        <div class="metric"><span>commit_</span><strong id="commitValue">1</strong></div>
+        <div class="metric"><span>pool_size_</span><strong id="poolValue">5</strong></div>
+        <div class="metric"><span>可出队</span><strong id="readyCount">0</strong></div>
+      </div>
+
+      <div class="ring-wrap" id="ring"></div>
+      <div class="legend">
+        <span><i style="border-color:#2563eb;background:#fff"></i>head 边界</span>
+        <span><i style="border-color:#ea580c;background:#fff"></i>tail 边界</span>
+        <span><i style="border-color:#7c3aed;background:#fff"></i>commit 边界</span>
+        <span><i style="border-color:#15803d;background:#dcfce7"></i>已提交数据</span>
+        <span><i style="border-color:#b45309;background:#fef3c7"></i>已写入未提交</span>
+      </div>
+
+      <h2 style="margin-top:24px">逻辑序号视图</h2>
+      <div class="logical-lane" id="logicalLane"></div>
+      <p class="subtitle" id="statusLine"></p>
+    </section>
+
+    <aside class="panel control-panel">
+      <h2>操作</h2>
+
+      <label for="capacity">用户容量</label>
+      <select id="capacity">
+        <option value="3" selected>3（pool_size = 5）</option>
+        <option value="4">4（pool_size = 6）</option>
+        <option value="6">6（pool_size = 8）</option>
+        <option value="8">8（pool_size = 10）</option>
+      </select>
+
+      <label for="itemValue">写入值</label>
+      <input id="itemValue" value="A" maxlength="10" autocomplete="off">
+
+      <div class="button-grid">
+        <button class="primary" id="enqueue">连续入队</button>
+        <button id="reserve">预留+写入（不提交）</button>
+        <button class="warn" id="commit">提交就绪数据</button>
+        <button id="dequeue">出队</button>
+        <button class="danger" id="reset">重置</button>
+        <button id="scenario">乱序演示</button>
+      </div>
+
+      <div class="formula">
+        “连续入队” = 预留 + 写入 + 提交。<br>
+        “预留+写入（不提交）”只完成前两步：槽位已被生产者占用并写入值，
+        但消费者暂时看不到，必须等 commit 连续推进后才可读取。
+        真实并发中，tail CAS 成功到执行赋值之间还存在短暂的“已预留但尚未写入”
+        阶段；本按钮会立即完成赋值，所以黄色槽位表示“预留并写入完成，尚未提交”。
+      </div>
+
+      <div class="formula" id="formula">点击操作后，这里会显示 GetIndex 的计算过程。</div>
+      <ul class="log" id="log"></ul>
+    </aside>
+  </main>
+
+  <section class="notes">
+    <article class="note">
+      <h3>head_：最后一个已消费的序号</h3>
+      <p>
+        消费者实际读取 <code>head_ + 1</code>。因此 <code>GetIndex(head_)</code>
+        是 head 边界，不是下一条业务数据。
+      </p>
+    </article>
+    <article class="note">
+      <h3>tail_：下一个预留边界</h3>
+      <p>
+        生产者先写入 <code>GetIndex(old_tail)</code>，再把 tail 推进到
+        <code>old_tail + 1</code>。tail 可以领先 commit。
+      </p>
+    </article>
+    <article class="note">
+      <h3>commit_：连续发布边界</h3>
+      <p>
+        多个生产者可能先预留不同槽位，但 commit 只能按序号连续前进。
+        消费者不会看到尚未提交的黄色槽位。
+      </p>
+    </article>
+    <article class="note">
+      <h3>GetIndex：逻辑序号映射到物理下标</h3>
+      <p>
+        <code>GetIndex(n) = n % pool_size_</code>。实现中的减法和乘法只是
+        取模的等价写法，用于让不断增长的操作序号循环使用物理数组。
+      </p>
+    </article>
+  </section>
+
+  <script>
+    const ring = document.getElementById("ring");
+    const logicalLane = document.getElementById("logicalLane");
+    const logList = document.getElementById("log");
+    const formula = document.getElementById("formula");
+    const capacitySelect = document.getElementById("capacity");
+    const itemInput = document.getElementById("itemValue");
+
+    let state;
+    let valueCode = 65;
+
+    const fmt = (value) => Number(value).toLocaleString("zh-CN");
+    const escapeHtml = (value) => String(value)
+      .replaceAll("&", "&amp;")
+      .replaceAll("<", "&lt;")
+      .replaceAll(">", "&gt;")
+      .replaceAll('"', "&quot;")
+      .replaceAll("'", "&#039;");
+
+    function physical(seq) {
+      return ((seq % state.poolSize) + state.poolSize) % state.poolSize;
+    }
+
+    function reset(capacity = Number(capacitySelect.value)) {
+      state = {
+        capacity,
+        poolSize: capacity + 2,
+        head: 0,
+        tail: 1,
+        commit: 1,
+        slots: Array.from({ length: capacity + 2 }, (_, index) => ({
+          index,
+          seq: null,
+          value: "",
+          status: "free"
+        })),
+        pending: new Set(),
+        logs: []
+      };
+      valueCode = 65;
+      addLog(`初始化：head=0，tail=1，commit=1，pool_size=${state.poolSize}`);
+      formula.textContent =
+        `GetIndex(n) = n % ${state.poolSize}；初始逻辑序号从 1 开始写入。`;
+      render();
+    }
+
+    function addLog(message) {
+      state.logs.unshift(message);
+      state.logs = state.logs.slice(0, 24);
+    }
+
+    function isFull() {
+      return physical(state.tail + 1) === physical(state.head);
+    }
+
+    function nextValue() {
+      const typed = itemInput.value.trim();
+      if (typed) {
+        return typed;
+      }
+      const value = String.fromCharCode(valueCode);
+      valueCode += 1;
+      if (valueCode > 90) {
+        valueCode = 65;
+      }
+      return value;
+    }
+
+    function reserveSlot(value = nextValue(), commitImmediately = false) {
+      if (isFull()) {
+        addLog("队列已满：GetIndex(tail + 1) == GetIndex(head)，拒绝预留。");
+        formula.textContent =
+          `tail=${state.tail}，head=${state.head}；` +
+          `GetIndex(${state.tail + 1})=${physical(state.tail + 1)}，` +
+          `GetIndex(${state.head})=${physical(state.head)}。`;
+        render();
+        return false;
+      }
+
+      const oldTail = state.tail;
+      const newTail = oldTail + 1;
+      const index = physical(oldTail);
+
+      state.slots[index] = {
+        index,
+        seq: oldTail,
+        value,
+        status: "reserved"
+      };
+      state.tail = newTail;
+      state.pending.add(oldTail);
+
+      addLog(
+        `生产者预留序号 ${oldTail}：写入 pool_[${index}] = "${value}"，` +
+        `tail 从 ${oldTail} 推进到 ${newTail}。`
+      );
+      formula.textContent =
+        `GetIndex(${oldTail}) = ${oldTail} % ${state.poolSize} = ${index}。` +
+        `tail=${state.tail}，commit=${state.commit}，槽位仍未提交。`;
+
+      if (commitImmediately) {
+        commitReady();
+      } else {
+        render();
+      }
+      return true;
+    }
+
+    function commitReady() {
+      let advanced = 0;
+
+      while (state.pending.has(state.commit)) {
+        const seq = state.commit;
+        const slot = state.slots[physical(seq)];
+        slot.status = "committed";
+        state.pending.delete(seq);
+        state.commit += 1;
+        advanced += 1;
+      }
+
+      if (advanced === 0) {
+        addLog(
+          state.pending.size === 0
+            ? "没有待提交数据。"
+            : `commit=${state.commit} 对应的槽位尚未写入，后续预留不能越过它。`
+        );
+      } else {
+        addLog(
+          `连续提交 ${advanced} 个槽位，commit 推进到 ${state.commit}。`
+        );
+      }
+
+      formula.textContent =
+        `消费者最多读取到 commit 前一个序号：` +
+        `可出队数量 = commit - head - 1 = ` +
+        `${state.commit} - ${state.head} - 1 = ` +
+        `${state.commit - state.head - 1}。`;
+      render();
+    }
+
+    function dequeue() {
+      const nextHead = state.head + 1;
+      if (nextHead >= state.commit) {
+        addLog(
+          `队列中暂无可读取数据：head + 1 = ${nextHead}，` +
+          `commit = ${state.commit}。`
+        );
+        formula.textContent =
+          `Dequeue 检查 new_head == commit：${nextHead} == ${state.commit}。`;
+        render();
+        return;
+      }
+
+      const index = physical(nextHead);
+      const item = state.slots[index];
+      if (!item || item.status !== "committed") {
+        addLog(`内部状态异常：序号 ${nextHead} 尚未提交。`);
+        render();
+        return;
+      }
+
+      const value = item.value;
+      state.slots[index] = {
+        index,
+        seq: null,
+        value: "",
+        status: "free"
+      };
+      state.head = nextHead;
+      addLog(
+        `消费者读取序号 ${nextHead}：pool_[${index}] = "${value}"，` +
+        `head 推进到 ${nextHead}。`
+      );
+      formula.textContent =
+        `GetIndex(head + 1) = GetIndex(${nextHead}) = ` +
+        `${nextHead} % ${state.poolSize} = ${index}。`;
+      render();
+    }
+
+    function runOutOfOrderScenario() {
+      reset(3);
+      itemInput.value = "A";
+      reserveSlot("A", false);
+      itemInput.value = "B";
+      reserveSlot("B", false);
+      itemInput.value = "C";
+      addLog(
+        "A、B 已写入，但 commit 仍是 1。B 的位置虽然已写，也不能越过 A 被消费。"
+      );
+      commitReady();
+      formula.textContent =
+        "观察：tail 可以先于 commit 前进；commit 只能按序号连续推进。";
+      render();
+    }
+
+    function slotStatus(seq) {
+      if (seq === null || seq < state.head) {
+        return "free";
+      }
+      if (seq > state.head && seq < state.commit) {
+        return "committed";
+      }
+      if (seq >= state.commit && seq < state.tail) {
+        return "reserved";
+      }
+      return "free";
+    }
+
+    function renderRing() {
+      ring.innerHTML = "";
+      const count = state.poolSize;
+      const radius = count <= 6 ? 145 : 155;
+
+      state.slots.forEach((slot, index) => {
+        const angle = (-90 + (360 / count) * index) * Math.PI / 180;
+        const x = Math.cos(angle) * radius;
+        const y = Math.sin(angle) * radius;
+        const node = document.createElement("div");
+        const status = slot.seq === null ? "free" : slotStatus(slot.seq);
+        const classes = ["ring-slot"];
+
+        if (status === "committed") classes.push("committed");
+        if (status === "reserved") classes.push("reserved");
+        if (index === physical(state.head)) classes.push("head");
+        if (index === physical(state.tail)) classes.push("tail");
+        if (index === physical(state.commit)) classes.push("commit");
+        node.className = classes.join(" ");
+        node.style.left = `calc(50% + ${x}px)`;
+        node.style.top = `calc(50% + ${y}px)`;
+
+        const badges = [];
+        if (index === physical(state.head)) badges.push('<span class="badge h">H</span>');
+        if (index === physical(state.tail)) badges.push('<span class="badge t">T</span>');
+        if (index === physical(state.commit)) badges.push('<span class="badge c">C</span>');
+
+        node.innerHTML = `
+          <div class="slot-index">物理 #${index}</div>
+          <div class="slot-seq">${slot.seq === null ? "空闲" : `序号 ${slot.seq}`}</div>
+          <div class="slot-value">${slot.value ? escapeHtml(slot.value) : "—"}</div>
+          <div class="badges">${badges.join("")}</div>
+        `;
+        ring.appendChild(node);
+      });
+
+      const center = document.createElement("div");
+      center.className = "ring-center";
+      center.innerHTML = `
+        <strong>${state.poolSize} 个物理槽</strong>
+        <span>${state.capacity} 个业务容量 + 2 个边界</span>
+      `;
+      ring.appendChild(center);
+    }
+
+    function renderLogicalLane() {
+      logicalLane.innerHTML = "";
+      const start = Math.max(0, state.head);
+      const end = Math.max(state.tail, state.head + 1);
+
+      for (let seq = start; seq <= end; seq += 1) {
+        const node = document.createElement("div");
+        const markers = [];
+        if (seq === state.head) markers.push("head");
+        if (seq === state.commit) markers.push("commit");
+        if (seq === state.tail) markers.push("tail");
+
+        let status = "free";
+        let label = "边界";
+        let value = "";
+
+        if (seq > state.head && seq < state.commit) {
+          status = "committed";
+          label = "已提交";
+          value = state.slots[physical(seq)]?.value || "";
+        } else if (seq >= state.commit && seq < state.tail) {
+          status = "reserved";
+          label = "已预留";
+          value = state.slots[physical(seq)]?.value || "";
+        } else if (seq === state.tail) {
+          label = "tail 边界";
+        } else if (seq === state.head) {
+          label = "head 边界";
+        }
+
+        node.className = `logical-node ${status}`;
+        node.innerHTML = `
+          <strong>序号 ${seq}</strong>
+          <div>${value ? escapeHtml(value) : label}</div>
+          <div class="markers">${markers.join(" · ") || "&nbsp;"}</div>
+        `;
+        logicalLane.appendChild(node);
+      }
+    }
+
+    function render() {
+      document.getElementById("headValue").textContent = fmt(state.head);
+      document.getElementById("tailValue").textContent = fmt(state.tail);
+      document.getElementById("commitValue").textContent = fmt(state.commit);
+      document.getElementById("poolValue").textContent = fmt(state.poolSize);
+
+      const ready = Math.max(0, state.commit - state.head - 1);
+      const reserved = Math.max(0, state.tail - state.commit);
+      document.getElementById("readyCount").textContent = fmt(ready);
+
+      renderRing();
+      renderLogicalLane();
+
+      let status = `可出队 ${ready} 项；已预留但未提交 ${reserved} 项；`;
+      if (ready === 0 && reserved === 0) {
+        status += "队列为空。";
+      } else if (isFull()) {
+        status += "物理位置已满，下一次入队会被拒绝。";
+      } else {
+        status += "队列仍可继续预留。";
+      }
+      if (state.tail > state.commit) {
+        status += " tail 领先 commit，说明存在未发布的在途写入。";
+      }
+      document.getElementById("statusLine").textContent = status;
+
+      logList.innerHTML = state.logs
+        .map((entry) => `<li>${escapeHtml(entry)}</li>`)
+        .join("");
+    }
+
+    document.getElementById("enqueue").addEventListener("click", () => {
+      reserveSlot(nextValue(), true);
+    });
+    document.getElementById("reserve").addEventListener("click", () => {
+      reserveSlot(nextValue(), false);
+    });
+    document.getElementById("commit").addEventListener("click", commitReady);
+    document.getElementById("dequeue").addEventListener("click", dequeue);
+    document.getElementById("reset").addEventListener("click", () => reset());
+    document.getElementById("scenario").addEventListener(
+      "click",
+      runOutOfOrderScenario
+    );
+    capacitySelect.addEventListener("change", () => reset());
+
+    reset();
+  </script>
+</body>
+</html>

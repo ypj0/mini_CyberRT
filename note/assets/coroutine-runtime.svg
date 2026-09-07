@@ -1,0 +1,125 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="720"
+     viewBox="0 0 1200 720" role="img"
+     aria-labelledby="title description">
+  <title id="title">C++20 栈无关协程运行框架</title>
+  <desc id="description">
+    Task 保存协程帧，TaskRunner 拥有根任务并把恢复动作交给 Executor，
+    DataNotifier 与 TimerService 只通过 weak_ptr 请求恢复任务。
+  </desc>
+
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10"
+            refX="9" refY="5" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L10,5 L0,10 Z" fill="#000000"/>
+    </marker>
+    <style>
+      .title { font: 700 24px "Noto Sans CJK SC", "Microsoft YaHei", sans-serif; }
+      .heading { font: 700 18px "Noto Sans CJK SC", "Microsoft YaHei", sans-serif; }
+      .body { font: 15px "Noto Sans CJK SC", "Microsoft YaHei", sans-serif; }
+      .small { font: 13px "Noto Sans CJK SC", "Microsoft YaHei", sans-serif; }
+      .box { fill: #ffffff; stroke: #000000; stroke-width: 2; rx: 12; }
+      .note { fill: #ffffff; stroke: #000000; stroke-width: 2; rx: 10; }
+      .solid { fill: none; stroke: #000000; stroke-width: 2;
+               marker-end: url(#arrow); }
+      .dashed { fill: none; stroke: #000000; stroke-width: 2;
+                stroke-dasharray: 8 6; marker-end: url(#arrow); }
+      .rule { stroke: #000000; stroke-width: 1.5; }
+    </style>
+  </defs>
+
+  <text x="600" y="38" text-anchor="middle" class="title">
+    C++20 栈无关协程运行框架
+  </text>
+
+  <!-- 第一层：任务、运行器、执行器 -->
+  <rect x="30" y="82" width="220" height="132" class="box"/>
+  <text x="140" y="117" text-anchor="middle" class="heading">Task&lt;T&gt;</text>
+  <text x="140" y="147" text-anchor="middle" class="body">拥有协程帧</text>
+  <text x="140" y="173" text-anchor="middle" class="body">保存结果和异常</text>
+  <text x="140" y="198" text-anchor="middle" class="small">懒启动、只移动</text>
+
+  <path d="M250,148 L306,148" class="solid"/>
+  <text x="278" y="133" text-anchor="middle" class="small">拥有</text>
+
+  <rect x="310" y="82" width="270" height="132" class="box"/>
+  <text x="445" y="117" text-anchor="middle" class="heading">TaskRunner</text>
+  <text x="445" y="147" text-anchor="middle" class="body">保活根任务</text>
+  <text x="445" y="173" text-anchor="middle" class="body">串行化 Resume</text>
+  <text x="445" y="198" text-anchor="middle" class="small">scheduled / pending</text>
+
+  <path d="M580,148 L636,148" class="solid"/>
+  <text x="608" y="133" text-anchor="middle" class="small">Post</text>
+
+  <rect x="640" y="82" width="250" height="132" class="box"/>
+  <text x="765" y="117" text-anchor="middle" class="heading">Executor</text>
+  <text x="765" y="147" text-anchor="middle" class="body">决定在哪个线程运行</text>
+  <text x="765" y="173" text-anchor="middle" class="body">ThreadPool / Manual</text>
+  <text x="765" y="198" text-anchor="middle" class="small">不执行具体业务逻辑</text>
+
+  <path d="M890,148 L946,148" class="solid"/>
+  <text x="918" y="133" text-anchor="middle" class="small">resume</text>
+
+  <rect x="950" y="82" width="220" height="132" class="box"/>
+  <text x="1060" y="117" text-anchor="middle" class="heading">协程运行</text>
+  <text x="1060" y="147" text-anchor="middle" class="body">执行到下一个</text>
+  <text x="1060" y="173" text-anchor="middle" class="body">co_await</text>
+  <text x="1060" y="198" text-anchor="middle" class="small">或 co_return 后返回</text>
+
+  <!-- 第二层：数据等待流程 -->
+  <line x1="30" y1="258" x2="1170" y2="258" class="rule"/>
+  <text x="34" y="294" class="heading">数据等待：挂起和恢复不在一个线程完成</text>
+
+  <rect x="30" y="330" width="220" height="120" class="box"/>
+  <text x="140" y="364" text-anchor="middle" class="heading">WaitForData</text>
+  <text x="140" y="393" text-anchor="middle" class="body">先尝试 TryFetch</text>
+  <text x="140" y="420" text-anchor="middle" class="body">没有数据则挂起</text>
+
+  <path d="M250,390 L306,390" class="solid"/>
+  <text x="278" y="375" text-anchor="middle" class="small">注册回调</text>
+
+  <rect x="310" y="330" width="250" height="120" class="box"/>
+  <text x="435" y="364" text-anchor="middle" class="heading">DataNotifier</text>
+  <text x="435" y="393" text-anchor="middle" class="body">通知数据已经写入</text>
+  <text x="435" y="420" text-anchor="middle" class="body">不携带消息内容</text>
+
+  <path d="M560,390 L616,390" class="dashed"/>
+  <text x="588" y="375" text-anchor="middle" class="small">weak</text>
+
+  <rect x="620" y="330" width="250" height="120" class="box"/>
+  <text x="745" y="364" text-anchor="middle" class="heading">TaskRunner</text>
+  <text x="745" y="393" text-anchor="middle" class="body">请求一次恢复</text>
+  <text x="745" y="420" text-anchor="middle" class="small">回调只持有 weak_ptr</text>
+
+  <path d="M870,390 L926,390" class="dashed"/>
+  <text x="898" y="375" text-anchor="middle" class="small">Post</text>
+
+  <rect x="930" y="330" width="240" height="120" class="box"/>
+  <text x="1050" y="364" text-anchor="middle" class="heading">Executor 恢复</text>
+  <text x="1050" y="393" text-anchor="middle" class="body">await_resume</text>
+  <text x="1050" y="420" text-anchor="middle" class="body">再次 TryFetch 取消息</text>
+
+  <!-- 定时与生命周期说明 -->
+  <rect x="30" y="500" width="550" height="168" class="note"/>
+  <text x="54" y="534" class="heading">SleepFor</text>
+  <text x="54" y="566" class="body">
+    TimerService 使用一条定时线程和最小堆管理到期时间。
+  </text>
+  <text x="54" y="596" class="body">
+    协程挂起后不占用 Executor worker，到期也只投递恢复请求。
+  </text>
+  <text x="54" y="626" class="body">
+    不为每次 sleep 创建线程，不在线程池上调用 sleep_for。
+  </text>
+
+  <rect x="620" y="500" width="550" height="168" class="note"/>
+  <text x="644" y="534" class="heading">生命周期</text>
+  <text x="644" y="566" class="body">
+    调用者保留 RunTask 返回的 TaskRunner。
+  </text>
+  <text x="644" y="596" class="body">
+    通知和定时器只保存 weak_ptr，不延长任务生命周期。
+  </text>
+  <text x="644" y="626" class="body">
+    释放最后一个 runner 会销毁挂起协程；恢复和销毁不会同时发生。
+  </text>
+</svg>

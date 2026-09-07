@@ -10,6 +10,11 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 include(CTest)
 find_package(Threads REQUIRED)
+find_package(Protobuf REQUIRED)
+
+# 让生成头文件保留 proto 相对目录，例如 proto/proto_desc.proto 生成
+# proto/proto_desc.pb.h。这样源码中的 include 与安装后的目录结构一致。
+set(PROTOBUF_GENERATE_CPP_APPEND_PATH FALSE)
 
 add_library(mini_cybert_log STATIC
   log/logger.cpp
@@ -42,6 +47,71 @@ target_compile_options(mini_cybert_time PRIVATE
   -Wextra
   -Wpedantic
   -Werror
+)
+
+# C++20 栈无关协程基础设施。线程库用于 ThreadPoolExecutor 和定时服务；
+# Task 本身仍然是 header-only 模板，不依赖 ucontext 或第三方协程库。
+add_library(mini_cybert_coroutine INTERFACE)
+target_include_directories(mini_cybert_coroutine INTERFACE
+  "${CMAKE_CURRENT_SOURCE_DIR}"
+)
+target_compile_features(mini_cybert_coroutine INTERFACE cxx_std_20)
+target_link_libraries(mini_cybert_coroutine INTERFACE
+  Threads::Threads
+)
+
+# 原版 CyberRT 的 Protobuf 方案以 message_traits + ProtobufFactory 为核心，
+# 不是自定义 DataStream。proto_desc.proto 由 protoc 生成，生成目录是构建目录，
+# 不会把机器生成的 .pb.h/.pb.cc 写进源码树。
+protobuf_generate_cpp(
+  MINI_CYBERT_PROTO_DESC_SOURCES
+  MINI_CYBERT_PROTO_DESC_HEADERS
+  proto/proto_desc.proto
+)
+
+add_library(mini_cybert_message STATIC
+  message/protobuf_factory.cpp
+  ${MINI_CYBERT_PROTO_DESC_SOURCES}
+  ${MINI_CYBERT_PROTO_DESC_HEADERS}
+)
+target_include_directories(mini_cybert_message PUBLIC
+  "${CMAKE_CURRENT_SOURCE_DIR}"
+  "${CMAKE_CURRENT_BINARY_DIR}"
+)
+target_compile_features(mini_cybert_message PUBLIC cxx_std_20)
+target_link_libraries(mini_cybert_message PUBLIC
+  protobuf::libprotobuf
+)
+target_link_libraries(mini_cybert_message PRIVATE
+  mini_cybert_log
+)
+target_compile_options(mini_cybert_message PRIVATE
+  -Wall
+  -Wextra
+  -Wpedantic
+  -Werror
+)
+
+# Data 缓冲核心完全由模板组成。mini_cybert_data 只声明头文件位置和已有日志
+# 依赖，不引入 DataDispatcher、DataVisitor、event 或 transport。
+add_library(mini_cybert_data INTERFACE)
+target_include_directories(mini_cybert_data INTERFACE
+  "${CMAKE_CURRENT_SOURCE_DIR}"
+)
+target_compile_features(mini_cybert_data INTERFACE cxx_std_20)
+target_link_libraries(mini_cybert_data INTERFACE
+  mini_cybert_log
+)
+
+# Scheduler 只负责协程任务的生命周期和停止控制，Executor 决定实际运行线程。
+add_library(mini_cybert_scheduler INTERFACE)
+target_include_directories(mini_cybert_scheduler INTERFACE
+  "${CMAKE_CURRENT_SOURCE_DIR}"
+)
+target_compile_features(mini_cybert_scheduler INTERFACE cxx_std_20)
+target_link_libraries(mini_cybert_scheduler INTERFACE
+  mini_cybert_coroutine
+  mini_cybert_data
 )
 
 # Keep Debug symbols enabled for the default single-config build.
@@ -101,11 +171,24 @@ set(MINI_CYBERT_TEST_SOURCES
   tests/atomic_hash_map_test.cpp
   tests/atomic_rw_lock_test.cpp
   tests/bounded_queue_test.cpp
+  tests/cache_buffer_test.cpp
+  tests/channel_buffer_test.cpp
+  tests/coroutine_test.cpp
+  tests/data_dispatcher_test.cpp
+  tests/data_notifier_test.cpp
+  tests/data_visitor_test.cpp
+  tests/data_wait_test.cpp
   tests/for_each_test.cpp
   tests/log_test.cpp
   tests/macros_test.cpp
+  tests/message_header_test.cpp
+  tests/message_traits_test.cpp
   tests/object_pool_test.cpp
+  tests/protobuf_factory_test.cpp
+  tests/raw_message_test.cpp
+  tests/scheduler_test.cpp
   tests/signal_test.cpp
+  tests/task_context_test.cpp
   tests/thread_pool_test.cpp
   tests/time_test.cpp
   tests/unbounded_queue_test.cpp
@@ -122,6 +205,24 @@ if(BUILD_TESTING)
 endif()
 
 if(MINI_CYBERT_AVAILABLE_TESTS)
+  protobuf_generate_cpp(
+    MINI_CYBERT_TEST_PROTO_SOURCES
+    MINI_CYBERT_TEST_PROTO_HEADERS
+    tests/protos/unit_test.proto
+  )
+  add_library(mini_cybert_test_protos STATIC
+    ${MINI_CYBERT_TEST_PROTO_SOURCES}
+    ${MINI_CYBERT_TEST_PROTO_HEADERS}
+  )
+  target_include_directories(mini_cybert_test_protos PUBLIC
+    "${CMAKE_CURRENT_SOURCE_DIR}"
+    "${CMAKE_CURRENT_BINARY_DIR}"
+  )
+  target_compile_features(mini_cybert_test_protos PUBLIC cxx_std_20)
+  target_link_libraries(mini_cybert_test_protos PUBLIC
+    protobuf::libprotobuf
+  )
+
   find_package(GTest CONFIG QUIET)
   if(NOT GTest_FOUND)
     include(FetchContent)
@@ -170,6 +271,24 @@ if(MINI_CYBERT_AVAILABLE_TESTS)
     endif()
     if(test_target STREQUAL "time_test")
       target_link_libraries(${test_target} PRIVATE mini_cybert_time)
+    endif()
+    if(test_target MATCHES
+        "^(cache_buffer|channel_buffer|data_dispatcher|data_notifier|data_visitor|data_wait)_test$")
+      target_link_libraries(${test_target} PRIVATE mini_cybert_data)
+    endif()
+    if(test_target MATCHES "^(coroutine|data_wait)_test$")
+      target_link_libraries(${test_target} PRIVATE mini_cybert_coroutine)
+    endif()
+    if(test_target MATCHES "^(scheduler|task_context)_test$")
+      target_link_libraries(${test_target} PRIVATE mini_cybert_scheduler)
+    endif()
+    if(test_target MATCHES
+        "^(message_header|message_traits|protobuf_factory|raw_message)_test$")
+      target_link_libraries(${test_target} PRIVATE mini_cybert_message)
+    endif()
+    if(test_target MATCHES
+        "^(message_traits|protobuf_factory)_test$")
+      target_link_libraries(${test_target} PRIVATE mini_cybert_test_protos)
     endif()
 
     gtest_discover_tests(${test_target})

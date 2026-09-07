@@ -1,0 +1,1831 @@
+{
+  "type": "drawnix",
+  "version": 1,
+  "source": "web",
+  "elements": [
+    {
+      "id": "AnPjW",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "children": [
+          {
+            "text": "",
+            "color": "#000000"
+          }
+        ],
+        "type": "paragraph",
+        "align": "center"
+      },
+      "points": [
+        [
+          -1380.9896240234375,
+          -584.2499847412109
+        ],
+        [
+          1382.9896240234375,
+          -103.08332824707031
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#000000",
+      "strokeWidth": 2
+    },
+    {
+      "id": "ZiTBc",
+      "type": "geometry",
+      "shape": "text",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "children": [
+          {
+            "text": "1. 类关系：Dispatcher 与 Receiver 的抽象层次",
+            "color": "#000000"
+          }
+        ],
+        "type": "paragraph"
+      },
+      "points": [
+        [
+          -144.7568359375,
+          -580.2499847412109
+        ],
+        [
+          146.7568359375,
+          -560.2499847412109
+        ]
+      ],
+      "autoSize": true
+    },
+    {
+      "id": "wjFPF",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "children": [
+          {
+            "text": "",
+            "color": "#000000"
+          }
+        ],
+        "type": "paragraph",
+        "align": "center"
+      },
+      "points": [
+        [
+          -1380.9896240234375,
+          -53.08332824707031
+        ],
+        [
+          1382.9896240234375,
+          243.5833282470703
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#000000",
+      "strokeWidth": 2
+    },
+    {
+      "id": "wCKEk",
+      "type": "geometry",
+      "shape": "text",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "children": [
+          {
+            "text": "2. Receiver 注册回调：每个 Dispatcher 实例独立注册",
+            "color": "#000000"
+          }
+        ],
+        "type": "paragraph"
+      },
+      "points": [
+        [
+          -165.7568359375,
+          -49.08332824707031
+        ],
+        [
+          167.7568359375,
+          -29.083328247070312
+        ]
+      ],
+      "autoSize": true
+    },
+    {
+      "id": "HEmQk",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "children": [
+          {
+            "text": "",
+            "color": "#000000"
+          }
+        ],
+        "type": "paragraph",
+        "align": "center"
+      },
+      "points": [
+        [
+          -1380.9896240234375,
+          293.5833282470703
+        ],
+        [
+          1382.9896240234375,
+          584.2499847412109
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#000000",
+      "strokeWidth": 2
+    },
+    {
+      "id": "ZdHXk",
+      "type": "geometry",
+      "shape": "text",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "children": [
+          {
+            "text": "3. 数据到达后的分发：每个 Dispatcher 实例独立维护 ListenerHandler",
+            "color": "#000000"
+          }
+        ],
+        "type": "paragraph"
+      },
+      "points": [
+        [
+          -216.32568359375,
+          297.5833282470703
+        ],
+        [
+          218.32568359375,
+          317.5833282470703
+        ]
+      ],
+      "autoSize": true
+    },
+    {
+      "id": "hCiTK",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "children": [
+          {
+            "text": "Fast DDS\nReaderListener 收到字节流",
+            "color": "#000000"
+          }
+        ],
+        "type": "paragraph",
+        "align": "center"
+      },
+      "points": [
+        [
+          -1355.9896240234375,
+          330.5833282470703
+        ],
+        [
+          -1040.3958740234375,
+          410.91666412353516
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#000000",
+      "strokeWidth": 2
+    },
+    {
+      "id": "BHKaa",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "children": [
+          {
+            "text": "RtpsDispatcher::OnMessage()",
+            "color": "#000000"
+          }
+        ],
+        "type": "paragraph",
+        "align": "center"
+      },
+      "points": [
+        [
+          -990.3958740234375,
+          348.9166622161865
+        ],
+        [
+          -649.7812805175781,
+          392.58333015441895
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#000000",
+      "strokeWidth": 2
+    },
+    {
+      "id": "sMncj",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "children": [
+          {
+            "text": "共享内存\nShmDispatcher 线程读取",
+            "color": "#000000"
+          }
+        ],
+        "type": "paragraph",
+        "align": "center"
+      },
+      "points": [
+        [
+          -1342.1510925292969,
+          460.91666412353516
+        ],
+        [
+          -1054.2344055175781,
+          549.25
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#000000",
+      "strokeWidth": 2
+    },
+    {
+      "id": "JkiMy",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "children": [
+          {
+            "text": "ShmDispatcher::OnMessage()",
+            "color": "#000000"
+          }
+        ],
+        "type": "paragraph",
+        "align": "center"
+      },
+      "points": [
+        [
+          -989.3594207763672,
+          483.24999809265137
+        ],
+        [
+          -650.8177337646484,
+          526.9166660308838
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#000000",
+      "strokeWidth": 2
+    },
+    {
+      "id": "AhXDN",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "children": [
+          {
+            "text": "Dispatcher 公共机制\n按 channel_id 查找 Handler",
+            "color": "#000000"
+          }
+        ],
+        "type": "paragraph",
+        "align": "center"
+      },
+      "points": [
+        [
+          -599.7812805175781,
+          393.74999618530273
+        ],
+        [
+          -277.7083435058594,
+          482.0833320617676
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#000000",
+      "strokeWidth": 2
+    },
+    {
+      "id": "eheCQ",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "children": [
+          {
+            "text": "ListenerHandler::Run()\n同一 Channel 的已连接回调",
+            "color": "#000000"
+          }
+        ],
+        "type": "paragraph",
+        "align": "center"
+      },
+      "points": [
+        [
+          -227.70834350585938,
+          397.74999618530273
+        ],
+        [
+          92.4375,
+          478.0833320617676
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#000000",
+      "strokeWidth": 2
+    },
+    {
+      "id": "ArQtc",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "children": [
+          {
+            "text": "依次遍历多个回调槽",
+            "color": "#000000"
+          }
+        ],
+        "type": "paragraph",
+        "align": "center"
+      },
+      "points": [
+        [
+          142.4375,
+          412.08333015441895
+        ],
+        [
+          382.4375,
+          463.74999809265137
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#000000",
+      "strokeWidth": 2
+    },
+    {
+      "id": "iWRWa",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "children": [
+          {
+            "text": "DataStream\n反序列化 Message",
+            "color": "#000000"
+          }
+        ],
+        "type": "paragraph",
+        "align": "center"
+      },
+      "points": [
+        [
+          557.4375,
+          397.74999618530273
+        ],
+        [
+          770.90625,
+          478.0833320617676
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#000000",
+      "strokeWidth": 2
+    },
+    {
+      "id": "cEDpY",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "children": [
+          {
+            "text": "Receiver::OnNewMessage()",
+            "color": "#000000"
+          }
+        ],
+        "type": "paragraph",
+        "align": "center"
+      },
+      "points": [
+        [
+          820.90625,
+          416.08333015441895
+        ],
+        [
+          1138.1666870117188,
+          459.74999809265137
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#000000",
+      "strokeWidth": 2
+    },
+    {
+      "id": "XmPmR",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "children": [
+          {
+            "text": "msg_listener_\n上层回调入口",
+            "color": "#000000"
+          }
+        ],
+        "type": "paragraph",
+        "align": "center"
+      },
+      "points": [
+        [
+          1188.1666870117188,
+          397.74999618530273
+        ],
+        [
+          1357.9896087646484,
+          478.0833320617676
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#000000",
+      "strokeWidth": 2
+    },
+    {
+      "id": "pxRNi",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "children": [
+          {
+            "text": "RtpsReceiver::Enable()",
+            "color": "#000000"
+          }
+        ],
+        "type": "paragraph",
+        "align": "center"
+      },
+      "points": [
+        [
+          -878.828125,
+          4.250005722045898
+        ],
+        [
+          -607.5572814941406,
+          47.91667366027832
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#000000",
+      "strokeWidth": 2
+    },
+    {
+      "id": "rnyei",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "children": [
+          {
+            "text": "RtpsDispatcher::AddListener()",
+            "color": "#000000"
+          }
+        ],
+        "type": "paragraph",
+        "align": "center"
+      },
+      "points": [
+        [
+          -557.5572814941406,
+          4.250005722045898
+        ],
+        [
+          -205.30728149414062,
+          47.91667366027832
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#000000",
+      "strokeWidth": 2
+    },
+    {
+      "id": "KtNna",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "children": [
+          {
+            "text": "ShmReceiver::Enable()",
+            "color": "#000000"
+          }
+        ],
+        "type": "paragraph",
+        "align": "center"
+      },
+      "points": [
+        [
+          -877.7864532470703,
+          142.58334159851074
+        ],
+        [
+          -608.5989532470703,
+          186.25000953674316
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#000000",
+      "strokeWidth": 2
+    },
+    {
+      "id": "ykaTF",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "children": [
+          {
+            "text": "ShmDispatcher::AddListener()",
+            "color": "#000000"
+          }
+        ],
+        "type": "paragraph",
+        "align": "center"
+      },
+      "points": [
+        [
+          -556.5208282470703,
+          142.58334159851074
+        ],
+        [
+          -206.34373474121094,
+          186.25000953674316
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#000000",
+      "strokeWidth": 2
+    },
+    {
+      "id": "PJssb",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "children": [
+          {
+            "text": "创建 RTPS\n反序列化适配回调",
+            "color": "#000000"
+          }
+        ],
+        "type": "paragraph",
+        "align": "center"
+      },
+      "points": [
+        [
+          -155.30728149414062,
+          -18.083328247070312
+        ],
+        [
+          59.692718505859375,
+          70.25000762939453
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#000000",
+      "strokeWidth": 2
+    },
+    {
+      "id": "mWGMf",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "children": [
+          {
+            "text": "创建 SHM\n反序列化适配回调",
+            "color": "#000000"
+          }
+        ],
+        "type": "paragraph",
+        "align": "center"
+      },
+      "points": [
+        [
+          -155.30728149414062,
+          120.25000762939453
+        ],
+        [
+          59.692718505859375,
+          208.58334350585938
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#000000",
+      "strokeWidth": 2
+    },
+    {
+      "id": "mwpws",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "children": [
+          {
+            "text": "Dispatcher::AddListener()\n按 channel_id 查找或创建 Handler",
+            "color": "#000000"
+          }
+        ],
+        "type": "paragraph",
+        "align": "center"
+      },
+      "points": [
+        [
+          109.69270324707031,
+          55.08333969116211
+        ],
+        [
+          506.76560974121094,
+          135.41667556762695
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#000000",
+      "strokeWidth": 2
+    },
+    {
+      "id": "ZTCCR",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "children": [
+          {
+            "text": "ListenerHandler::Connect()\n保存 receiver.id 与适配回调",
+            "color": "#000000"
+          }
+        ],
+        "type": "paragraph",
+        "align": "center"
+      },
+      "points": [
+        [
+          556.765625,
+          55.08333969116211
+        ],
+        [
+          880.828125,
+          135.41667556762695
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#000000",
+      "strokeWidth": 2
+    },
+    {
+      "id": "tXtrP",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "children": [
+          {
+            "text": "Dispatcher 基类\n提供注册和 channel_id 分发机制",
+            "color": "#000000"
+          }
+        ],
+        "type": "paragraph",
+        "align": "center"
+      },
+      "points": [
+        [
+          -328.5989685058594,
+          -486.0833168029785
+        ],
+        [
+          48.140625,
+          -397.7499809265137
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#000000",
+      "strokeWidth": 2
+    },
+    {
+      "id": "wKeTe",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "children": [
+          {
+            "text": "RtpsDispatcher\n进程内单例",
+            "color": "#000000"
+          }
+        ],
+        "type": "paragraph",
+        "align": "center"
+      },
+      "points": [
+        [
+          148.14061737060547,
+          -547.2499847412109
+        ],
+        [
+          330.5989456176758,
+          -466.9166488647461
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#000000",
+      "strokeWidth": 2
+    },
+    {
+      "id": "XyPGc",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "children": [
+          {
+            "text": "ShmDispatcher\n进程内单例",
+            "color": "#000000"
+          }
+        ],
+        "type": "paragraph",
+        "align": "center"
+      },
+      "points": [
+        [
+          149.1770782470703,
+          -416.9166488647461
+        ],
+        [
+          329.5625,
+          -336.58331298828125
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#000000",
+      "strokeWidth": 2
+    },
+    {
+      "id": "FjMfz",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "children": [
+          {
+            "text": "Receiver 基类\n定义 OnNewMessage 回调入口",
+            "color": "#000000"
+          }
+        ],
+        "type": "paragraph",
+        "align": "center"
+      },
+      "points": [
+        [
+          -315.07814025878906,
+          -262.08331298828125
+        ],
+        [
+          34.61976623535156,
+          -173.7499771118164
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#000000",
+      "strokeWidth": 2
+    },
+    {
+      "id": "nnzJt",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "children": [
+          {
+            "text": "RtpsReceiver",
+            "color": "#000000"
+          }
+        ],
+        "type": "paragraph",
+        "align": "center"
+      },
+      "points": [
+        [
+          159.65624237060547,
+          -286.58331298828125
+        ],
+        [
+          319.08333587646484,
+          -242.91664505004883
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#000000",
+      "strokeWidth": 2
+    },
+    {
+      "id": "CNHej",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "children": [
+          {
+            "text": "ShmReceiver",
+            "color": "#000000"
+          }
+        ],
+        "type": "paragraph",
+        "align": "center"
+      },
+      "points": [
+        [
+          160.6927032470703,
+          -192.91664505004883
+        ],
+        [
+          318.046875,
+          -149.2499771118164
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#000000",
+      "strokeWidth": 2
+    },
+    {
+      "id": "zwpiA",
+      "type": "arrow-line",
+      "shape": "straight",
+      "source": {
+        "marker": "none",
+        "boundId": "hCiTK",
+        "connection": [
+          1.0000007921576393,
+          0.5000041335488435
+        ]
+      },
+      "texts": [],
+      "target": {
+        "marker": "arrow",
+        "boundId": "BHKaa",
+        "connection": [
+          -0.015559374439747394,
+          0.5000076044677391
+        ]
+      },
+      "opacity": 1,
+      "points": [
+        [
+          -1040.3956240234374,
+          370.75032824707034
+        ],
+        [
+          -995.6956240234375,
+          370.75032824707034
+        ]
+      ],
+      "strokeWidth": 2,
+      "strokeColor": "#000000"
+    },
+    {
+      "id": "afyHX",
+      "type": "arrow-line",
+      "shape": "straight",
+      "source": {
+        "marker": "none",
+        "boundId": "sMncj",
+        "connection": [
+          0.999999241079558,
+          0.4999999568147492
+        ]
+      },
+      "texts": [],
+      "target": {
+        "marker": "arrow",
+        "boundId": "JkiMy",
+        "connection": [
+          -0.01565598403509716,
+          0.4999999126405232
+        ]
+      },
+      "opacity": 1,
+      "points": [
+        [
+          -1054.2346240234374,
+          505.0833282470703
+        ],
+        [
+          -1015.3956240234374,
+          505.0833282470703
+        ],
+        [
+          -994.6596240234376,
+          505.0833282470703
+        ]
+      ],
+      "strokeWidth": 2,
+      "strokeColor": "#000000"
+    },
+    {
+      "id": "dHJen",
+      "type": "arrow-line",
+      "shape": "straight",
+      "source": {
+        "marker": "none",
+        "boundId": "BHKaa",
+        "connection": [
+          0.9999989915116206,
+          0.5000076044677391
+        ]
+      },
+      "texts": [],
+      "target": {
+        "marker": "arrow",
+        "boundId": "AhXDN",
+        "connection": [
+          0.1046957152221508,
+          -0.020373598714185502
+        ]
+      },
+      "opacity": 1,
+      "points": [
+        [
+          -649.7816240234375,
+          370.75032824707034
+        ],
+        [
+          -624.7816240234375,
+          370.75032824707034
+        ],
+        [
+          -566.0616240234375,
+          391.9503282470703
+        ]
+      ],
+      "strokeWidth": 2,
+      "strokeColor": "#000000"
+    },
+    {
+      "id": "cssSh",
+      "type": "arrow-line",
+      "shape": "straight",
+      "source": {
+        "marker": "none",
+        "boundId": "JkiMy",
+        "connection": [
+          1.0000003241586344,
+          0.4999999126405232
+        ]
+      },
+      "texts": [],
+      "target": {
+        "marker": "arrow",
+        "boundId": "AhXDN",
+        "connection": [
+          0.1046957152221508,
+          1.0203773147186472
+        ]
+      },
+      "opacity": 1,
+      "points": [
+        [
+          -650.8176240234375,
+          505.0833282470703
+        ],
+        [
+          -624.7816240234375,
+          505.0833282470703
+        ],
+        [
+          -566.0616240234375,
+          483.88332824707027
+        ]
+      ],
+      "strokeWidth": 2,
+      "strokeColor": "#000000"
+    },
+    {
+      "id": "HjQxz",
+      "type": "arrow-line",
+      "shape": "straight",
+      "source": {
+        "marker": "none",
+        "boundId": "AhXDN",
+        "connection": [
+          0.9999991290246837,
+          0.49999619762503544
+        ]
+      },
+      "texts": [],
+      "target": {
+        "marker": "arrow",
+        "boundId": "eheCQ",
+        "connection": [
+          -0.016555831116017983,
+          0.49999581896529993
+        ]
+      },
+      "opacity": 1,
+      "points": [
+        [
+          -277.70862402343755,
+          437.9163282470703
+        ],
+        [
+          -233.0086240234375,
+          437.9163282470703
+        ]
+      ],
+      "strokeWidth": 2,
+      "strokeColor": "#000000"
+    },
+    {
+      "id": "TNaMm",
+      "type": "arrow-line",
+      "shape": "straight",
+      "source": {
+        "marker": "none",
+        "boundId": "eheCQ",
+        "connection": [
+          0.9999996126033178,
+          0.49999581896529993
+        ]
+      },
+      "texts": [],
+      "target": {
+        "marker": "arrow",
+        "boundId": "ArQtc",
+        "connection": [
+          -0.022083850097656448,
+          0.49999349916535596
+        ]
+      },
+      "opacity": 1,
+      "points": [
+        [
+          92.43737597656241,
+          437.9163282470703
+        ],
+        [
+          137.13737597656245,
+          437.9163282470703
+        ]
+      ],
+      "strokeWidth": 2,
+      "strokeColor": "#000000"
+    },
+    {
+      "id": "QNCmR",
+      "type": "arrow-line",
+      "shape": "straight",
+      "source": {
+        "marker": "none",
+        "boundId": "ArQtc",
+        "connection": [
+          0.9999994832356767,
+          0.49999349916535596
+        ]
+      },
+      "texts": [
+        {
+          "position": 0.5,
+          "text": {
+            "children": [
+              {
+                "text": "对每个连接",
+                "color": "#000000"
+              }
+            ],
+            "type": "paragraph"
+          },
+          "width": 70,
+          "height": 20
+        }
+      ],
+      "target": {
+        "marker": "arrow",
+        "boundId": "iWRWa",
+        "connection": [
+          -0.024828571036451693,
+          0.49999581896529993
+        ]
+      },
+      "opacity": 1,
+      "points": [
+        [
+          382.4373759765624,
+          437.9163282470703
+        ],
+        [
+          469.9373759765624,
+          437.9163282470703
+        ],
+        [
+          552.1373759765625,
+          437.9163282470703
+        ]
+      ],
+      "strokeWidth": 2,
+      "strokeColor": "#000000"
+    },
+    {
+      "id": "iFpan",
+      "type": "arrow-line",
+      "shape": "straight",
+      "source": {
+        "marker": "none",
+        "boundId": "iWRWa",
+        "connection": [
+          1.0000005901405367,
+          0.49999581896529993
+        ]
+      },
+      "texts": [],
+      "target": {
+        "marker": "arrow",
+        "boundId": "cEDpY",
+        "connection": [
+          -0.0167051211091969,
+          0.4999923081727841
+        ]
+      },
+      "opacity": 1,
+      "points": [
+        [
+          770.9063759765627,
+          437.9163282470703
+        ],
+        [
+          815.6063759765625,
+          437.9163282470703
+        ]
+      ],
+      "strokeWidth": 2,
+      "strokeColor": "#000000"
+    },
+    {
+      "id": "xsjhB",
+      "type": "arrow-line",
+      "shape": "straight",
+      "source": {
+        "marker": "none",
+        "boundId": "cEDpY",
+        "connection": [
+          0.9999990196219887,
+          0.4999923081727841
+        ]
+      },
+      "texts": [],
+      "target": {
+        "marker": "arrow",
+        "boundId": "XmPmR",
+        "connection": [
+          -0.031210810533970748,
+          0.49999581896529993
+        ]
+      },
+      "opacity": 1,
+      "points": [
+        [
+          1138.1663759765624,
+          437.9163282470703
+        ],
+        [
+          1182.8663759765627,
+          437.9163282470703
+        ]
+      ],
+      "strokeWidth": 2,
+      "strokeColor": "#000000"
+    },
+    {
+      "id": "SCeeW",
+      "type": "arrow-line",
+      "shape": "straight",
+      "source": {
+        "marker": "none",
+        "boundId": "pxRNi",
+        "connection": [
+          1.000000576892594,
+          0.5000076044677391
+        ]
+      },
+      "texts": [],
+      "target": {
+        "marker": "arrow",
+        "boundId": "rnyei",
+        "connection": [
+          -0.01504568773842263,
+          0.5000076044677391
+        ]
+      },
+      "opacity": 1,
+      "points": [
+        [
+          -607.557125,
+          26.083671752929718
+        ],
+        [
+          -562.857125,
+          26.083671752929718
+        ]
+      ],
+      "strokeWidth": 2,
+      "strokeColor": "#000000"
+    },
+    {
+      "id": "zDaaD",
+      "type": "arrow-line",
+      "shape": "straight",
+      "source": {
+        "marker": "none",
+        "boundId": "KtNna",
+        "connection": [
+          0.9999993619580045,
+          0.4999999126405232
+        ]
+      },
+      "texts": [],
+      "target": {
+        "marker": "arrow",
+        "boundId": "ykaTF",
+        "connection": [
+          -0.015136046449711418,
+          0.4999999126405232
+        ]
+      },
+      "opacity": 1,
+      "points": [
+        [
+          -608.599125,
+          164.4166717529297
+        ],
+        [
+          -582.557125,
+          164.4166717529297
+        ],
+        [
+          -561.8211249999999,
+          164.4166717529297
+        ]
+      ],
+      "strokeWidth": 2,
+      "strokeColor": "#000000"
+    },
+    {
+      "id": "wWfZC",
+      "type": "arrow-line",
+      "shape": "straight",
+      "source": {
+        "marker": "none",
+        "boundId": "rnyei",
+        "connection": [
+          1.0000004442700938,
+          0.5000076044677391
+        ]
+      },
+      "texts": [],
+      "target": {
+        "marker": "arrow",
+        "boundId": "PJssb",
+        "connection": [
+          -0.02465043491097382,
+          0.5000037591897137
+        ]
+      },
+      "opacity": 1,
+      "points": [
+        [
+          -205.30712500000004,
+          26.083671752929718
+        ],
+        [
+          -160.607125,
+          26.083671752929718
+        ]
+      ],
+      "strokeWidth": 2,
+      "strokeColor": "#000000"
+    },
+    {
+      "id": "JdQDz",
+      "type": "arrow-line",
+      "shape": "straight",
+      "source": {
+        "marker": "none",
+        "boundId": "ykaTF",
+        "connection": [
+          0.9999988855387849,
+          0.4999999126405232
+        ]
+      },
+      "texts": [],
+      "target": {
+        "marker": "arrow",
+        "boundId": "mWGMf",
+        "connection": [
+          -0.02465043491097382,
+          0.4999999568147492
+        ]
+      },
+      "opacity": 1,
+      "points": [
+        [
+          -206.34412500000008,
+          164.4166717529297
+        ],
+        [
+          -160.607125,
+          164.4166717529297
+        ]
+      ],
+      "strokeWidth": 2,
+      "strokeColor": "#000000"
+    },
+    {
+      "id": "jmZsC",
+      "type": "arrow-line",
+      "shape": "straight",
+      "source": {
+        "marker": "none",
+        "boundId": "PJssb",
+        "connection": [
+          1.0000007278797236,
+          0.5000037591897137
+        ]
+      },
+      "texts": [],
+      "target": {
+        "marker": "arrow",
+        "boundId": "mwpws",
+        "connection": [
+          0.16032363505987313,
+          -0.01950208990003344
+        ]
+      },
+      "opacity": 1,
+      "points": [
+        [
+          59.69287499999996,
+          26.083671752929718
+        ],
+        [
+          84.69287499999996,
+          26.083671752929718
+        ],
+        [
+          173.35287500000004,
+          53.51667175292971
+        ]
+      ],
+      "strokeWidth": 2,
+      "strokeColor": "#000000"
+    },
+    {
+      "id": "dNbJR",
+      "type": "arrow-line",
+      "shape": "straight",
+      "source": {
+        "marker": "none",
+        "boundId": "mWGMf",
+        "connection": [
+          1.0000007278797236,
+          0.4999999568147492
+        ]
+      },
+      "texts": [],
+      "target": {
+        "marker": "arrow",
+        "boundId": "mwpws",
+        "connection": [
+          0.16032363505987313,
+          1.0195061759630204
+        ]
+      },
+      "opacity": 1,
+      "points": [
+        [
+          59.69287499999996,
+          164.4166717529297
+        ],
+        [
+          84.69287499999996,
+          164.4166717529297
+        ],
+        [
+          173.35287500000004,
+          136.9836717529297
+        ]
+      ],
+      "strokeWidth": 2,
+      "strokeColor": "#000000"
+    },
+    {
+      "id": "GkRYB",
+      "type": "arrow-line",
+      "shape": "straight",
+      "source": {
+        "marker": "none",
+        "boundId": "mwpws",
+        "connection": [
+          1.0000006680354785,
+          0.49999581896529993
+        ]
+      },
+      "texts": [],
+      "target": {
+        "marker": "arrow",
+        "boundId": "ZTCCR",
+        "connection": [
+          -0.01635409836065544,
+          0.49999581896529993
+        ]
+      },
+      "opacity": 1,
+      "points": [
+        [
+          506.76587500000005,
+          95.24967175292966
+        ],
+        [
+          551.4658750000001,
+          95.24967175292966
+        ]
+      ],
+      "strokeWidth": 2,
+      "strokeColor": "#000000"
+    },
+    {
+      "id": "RFXHe",
+      "type": "arrow-line",
+      "shape": "straight",
+      "source": {
+        "marker": "none",
+        "boundId": "tXtrP",
+        "connection": [
+          0.9288245940482962,
+          0.000003759189713429466
+        ]
+      },
+      "texts": [
+        {
+          "position": 0.5,
+          "text": {
+            "children": [
+              {
+                "text": "派生",
+                "color": "#000000"
+              }
+            ],
+            "type": "paragraph"
+          },
+          "width": 28,
+          "height": 20
+        }
+      ],
+      "target": {
+        "marker": "arrow",
+        "boundId": "wKeTe",
+        "connection": [
+          -0.02904545891316355,
+          0.5000041335488432
+        ]
+      },
+      "opacity": 1,
+      "points": [
+        [
+          21.32603149414058,
+          -486.0829847412109
+        ],
+        [
+          98.14103149414063,
+          -507.0829847412109
+        ],
+        [
+          142.84103149414068,
+          -507.0829847412109
+        ]
+      ],
+      "strokeWidth": 2,
+      "strokeStyle": "dotted",
+      "strokeColor": "#000000"
+    },
+    {
+      "id": "ZQiji",
+      "type": "arrow-line",
+      "shape": "straight",
+      "source": {
+        "marker": "none",
+        "boundId": "tXtrP",
+        "connection": [
+          0.9288245940482962,
+          0.9999999568147492
+        ]
+      },
+      "texts": [
+        {
+          "position": 0.5,
+          "text": {
+            "children": [
+              {
+                "text": "派生",
+                "color": "#000000"
+              }
+            ],
+            "type": "paragraph"
+          },
+          "width": 28,
+          "height": 20
+        }
+      ],
+      "target": {
+        "marker": "arrow",
+        "boundId": "XyPGc",
+        "connection": [
+          -0.02938179095309012,
+          0.4999999525141434
+        ]
+      },
+      "opacity": 1,
+      "points": [
+        [
+          21.32603149414058,
+          -397.74998474121094
+        ],
+        [
+          98.14103149414063,
+          -376.74998474121094
+        ],
+        [
+          143.87703149414074,
+          -376.74998474121094
+        ]
+      ],
+      "strokeWidth": 2,
+      "strokeStyle": "dotted",
+      "strokeColor": "#000000"
+    },
+    {
+      "id": "JFyxC",
+      "type": "arrow-line",
+      "shape": "straight",
+      "source": {
+        "marker": "none",
+        "boundId": "FjMfz",
+        "connection": [
+          1.0000007585369663,
+          0.11109427884388268
+        ]
+      },
+      "texts": [
+        {
+          "position": 0.5,
+          "text": {
+            "children": [
+              {
+                "text": "派生",
+                "color": "#000000"
+              }
+            ],
+            "type": "paragraph"
+          },
+          "width": 28,
+          "height": 20
+        }
+      ],
+      "target": {
+        "marker": "arrow",
+        "boundId": "nnzJt",
+        "connection": [
+          -0.03324535848902069,
+          0.49999986896078474
+        ]
+      },
+      "opacity": 1,
+      "points": [
+        [
+          34.620031494140676,
+          -252.26998474121092
+        ],
+        [
+          98.14103149414063,
+          -264.74998474121094
+        ],
+        [
+          154.35603149414055,
+          -264.74998474121094
+        ]
+      ],
+      "strokeWidth": 2,
+      "strokeStyle": "dotted",
+      "strokeColor": "#000000"
+    },
+    {
+      "id": "cMeFF",
+      "type": "arrow-line",
+      "shape": "straight",
+      "source": {
+        "marker": "none",
+        "boundId": "FjMfz",
+        "connection": [
+          1.0000007585369663,
+          0.8889093507900786
+        ]
+      },
+      "texts": [
+        {
+          "position": 0.5,
+          "text": {
+            "children": [
+              {
+                "text": "派生",
+                "color": "#000000"
+              }
+            ],
+            "type": "paragraph"
+          },
+          "width": 28,
+          "height": 20
+        }
+      ],
+      "target": {
+        "marker": "arrow",
+        "boundId": "CNHej",
+        "connection": [
+          -0.03367989354137384,
+          0.5000074734285225
+        ]
+      },
+      "opacity": 1,
+      "points": [
+        [
+          34.620031494140676,
+          -183.56298474121093
+        ],
+        [
+          98.14103149414063,
+          -171.08298474121096
+        ],
+        [
+          155.3930314941406,
+          -171.08298474121096
+        ]
+      ],
+      "strokeWidth": 2,
+      "strokeStyle": "dotted",
+      "strokeColor": "#000000"
+    },
+    {
+      "id": "996o6w",
+      "type": "arrow-line",
+      "shape": "straight",
+      "source": {
+        "marker": "none",
+        "boundId": "AnPjW",
+        "connection": [
+          0.25,
+          1
+        ]
+      },
+      "target": {
+        "marker": "arrow",
+        "boundId": "wjFPF",
+        "connection": [
+          0.25,
+          0
+        ]
+      },
+      "texts": [
+        {
+          "position": 0.5,
+          "text": {
+            "children": [
+              {
+                "text": "Receiver 调用对应 Dispatcher 注册",
+                "color": "#000000"
+              }
+            ],
+            "type": "paragraph"
+          },
+          "width": 378,
+          "height": 20
+        }
+      ],
+      "opacity": 1,
+      "points": [
+        [
+          -689.9948120117188,
+          -103.08332824707031
+        ],
+        [
+          -689.9948120117188,
+          -53.08332824707031
+        ]
+      ],
+      "strokeWidth": 2,
+      "strokeColor": "#000000"
+    },
+    {
+      "id": "9e63n5",
+      "type": "arrow-line",
+      "shape": "straight",
+      "source": {
+        "marker": "none",
+        "boundId": "wjFPF",
+        "connection": [
+          0.25,
+          1
+        ]
+      },
+      "target": {
+        "marker": "arrow",
+        "boundId": "HEmQk",
+        "connection": [
+          0.25,
+          0
+        ]
+      },
+      "texts": [
+        {
+          "position": 0.5,
+          "text": {
+            "children": [
+              {
+                "text": "运行期使用已注册的 ListenerHandler",
+                "color": "#000000"
+              }
+            ],
+            "type": "paragraph"
+          },
+          "width": 350,
+          "height": 20
+        }
+      ],
+      "opacity": 1,
+      "points": [
+        [
+          -689.9948120117188,
+          243.5833282470703
+        ],
+        [
+          -689.9948120117188,
+          293.5833282470703
+        ]
+      ],
+      "strokeWidth": 2,
+      "strokeColor": "#000000"
+    }
+  ],
+  "viewport": {
+    "zoom": 0.7000000000000001,
+    "origination": [
+      -1828.0714285714284,
+      -932.3809814453124
+    ]
+  },
+  "theme": {
+    "themeColorMode": "default"
+  }
+}

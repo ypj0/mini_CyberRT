@@ -1,0 +1,120 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="700"
+     viewBox="0 0 1200 700" role="img"
+     aria-labelledby="title description">
+  <title id="title">CyberRT 数据缓存、分发与订阅读取架构图</title>
+  <desc id="description">
+    接收并反序列化后的消息由 DataDispatcher 写入各订阅者缓存，
+    DataNotifier 发出通知，订阅者通过 ChannelBuffer 和独立读取进度取消息。
+  </desc>
+
+  <defs>
+    <marker id="solid-arrow" markerWidth="10" markerHeight="10"
+            refX="9" refY="5" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L10,5 L0,10 Z" fill="#000000"/>
+    </marker>
+    <marker id="dash-arrow" markerWidth="10" markerHeight="10"
+            refX="9" refY="5" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L10,5 L0,10 Z" fill="#000000"/>
+    </marker>
+    <style>
+      .title { font: 700 24px "Noto Sans CJK SC", "Microsoft YaHei", sans-serif; }
+      .heading { font: 700 18px "Noto Sans CJK SC", "Microsoft YaHei", sans-serif; }
+      .body { font: 15px "Noto Sans CJK SC", "Microsoft YaHei", sans-serif; }
+      .small { font: 13px "Noto Sans CJK SC", "Microsoft YaHei", sans-serif; }
+      .box { fill: #ffffff; stroke: #000000; stroke-width: 2; rx: 12; }
+      .note-box { fill: #ffffff; stroke: #000000; stroke-width: 2; rx: 10; }
+      .solid { fill: none; stroke: #000000; stroke-width: 2;
+               marker-end: url(#solid-arrow); }
+      .dashed { fill: none; stroke: #000000; stroke-width: 2;
+                stroke-dasharray: 8 6; marker-end: url(#dash-arrow); }
+    </style>
+  </defs>
+
+  <text x="600" y="38" text-anchor="middle" class="title">
+    数据接收后的缓存、分发与订阅读取
+  </text>
+
+  <!-- 接收与分发 -->
+  <rect x="30" y="78" width="220" height="128" class="box"/>
+  <text x="140" y="113" text-anchor="middle" class="heading">
+    Transport 接收
+  </text>
+  <text x="140" y="143" text-anchor="middle" class="body">
+    收到序列化字节流
+  </text>
+  <text x="140" y="169" text-anchor="middle" class="body">
+    反序列化为 shared_ptr&lt;T&gt;
+  </text>
+
+  <path d="M250,142 L304,142" class="solid"/>
+
+  <rect x="310" y="78" width="270" height="128" class="box"/>
+  <text x="445" y="113" text-anchor="middle" class="heading">
+    DataDispatcher&lt;T&gt;
+  </text>
+  <text x="445" y="143" text-anchor="middle" class="body">
+    根据 channel_id 找到订阅者
+  </text>
+  <text x="445" y="169" text-anchor="middle" class="body">
+    把消息写入每个订阅者缓存
+  </text>
+
+  <!-- 两个订阅者的数据路径 -->
+  <path d="M580,142 L632,142" class="solid"/>
+  <path d="M632,142 L632,108 L674,108" class="solid"/>
+  <path d="M632,142 L632,270 L674,270" class="solid"/>
+
+  <rect x="680" y="50" width="470" height="118" class="box"/>
+  <text x="915" y="82" text-anchor="middle" class="heading">
+    订阅者 A 的本地数据路径
+  </text>
+  <text x="915" y="111" text-anchor="middle" class="body">
+    CacheBuffer 保存最近 N 条 → ChannelBuffer 读取
+  </text>
+  <text x="915" y="138" text-anchor="middle" class="body">
+    DataVisitor 保存 A 自己的读取进度并处理消息
+  </text>
+
+  <rect x="680" y="212" width="470" height="118" class="box"/>
+  <text x="915" y="244" text-anchor="middle" class="heading">
+    订阅者 B 的本地数据路径
+  </text>
+  <text x="915" y="273" text-anchor="middle" class="body">
+    CacheBuffer 保存最近 N 条 → ChannelBuffer 读取
+  </text>
+  <text x="915" y="300" text-anchor="middle" class="body">
+    DataVisitor 保存 B 自己的读取进度并处理消息
+  </text>
+
+  <!-- 通知机制 -->
+  <rect x="310" y="360" width="270" height="108" class="box"/>
+  <text x="445" y="394" text-anchor="middle" class="heading">
+    DataNotifier
+  </text>
+  <text x="445" y="423" text-anchor="middle" class="body">
+    只发送“有新数据”的通知
+  </text>
+  <text x="445" y="449" text-anchor="middle" class="body">
+    不携带具体消息
+  </text>
+
+  <path d="M445,210 L445,352" class="dashed"/>
+  <text x="458" y="286" class="small">缓存写入完成</text>
+
+  <path d="M580,414 L628,414 L628,110 L672,110" class="dashed"/>
+  <path d="M628,414 L628,272 L672,272" class="dashed"/>
+  <text x="645" y="344" class="small">通知读取</text>
+
+  <!-- 关键理解 -->
+  <rect x="30" y="520" width="1120" height="138" class="note-box"/>
+  <text x="54" y="553" class="heading">图中的两条路径</text>
+  <text x="54" y="585" class="body">
+    实线是数据路径：反序列化后的消息由 DataDispatcher 写入每个订阅者的 CacheBuffer。
+  </text>
+  <text x="54" y="614" class="body">
+    虚线是通知路径：DataNotifier 只唤醒订阅者，订阅者随后通过 ChannelBuffer 从自己的缓存读取。
+  </text>
+  <text x="54" y="643" class="body">
+    DataDispatcher 不从 CacheBuffer 中取消息再分发；ChannelBuffer 也不负责按 channel_id 查找缓存。
+  </text>
+</svg>

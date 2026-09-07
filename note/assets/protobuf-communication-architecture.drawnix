@@ -1,0 +1,1206 @@
+{
+  "type": "drawnix",
+  "version": 1,
+  "source": "web",
+  "elements": [
+    {
+      "id": "riMWE",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "children": [
+          {
+            "text": "",
+            "color": "#000000"
+          }
+        ],
+        "type": "paragraph",
+        "align": "center"
+      },
+      "points": [
+        [
+          -1107.625,
+          -294.9166564941406
+        ],
+        [
+          1107.625,
+          -14.25
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#000000",
+      "strokeWidth": 2
+    },
+    {
+      "id": "fDPxS",
+      "type": "geometry",
+      "shape": "text",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "children": [
+          {
+            "text": "1. Fast RTPS 通信路径：UnderlayMessage + Fast CDR 包装",
+            "color": "#000000"
+          }
+        ],
+        "type": "paragraph"
+      },
+      "points": [
+        [
+          -184.43017578125,
+          -290.9166564941406
+        ],
+        [
+          185.43017578125,
+          -270.9166564941406
+        ]
+      ],
+      "autoSize": true
+    },
+    {
+      "id": "XfbZD",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "children": [
+          {
+            "text": "",
+            "color": "#000000"
+          }
+        ],
+        "type": "paragraph",
+        "align": "center"
+      },
+      "points": [
+        [
+          -1107.625,
+          35.75
+        ],
+        [
+          1107.625,
+          294.9166564941406
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#000000",
+      "strokeWidth": 2
+    },
+    {
+      "id": "Pdhzt",
+      "type": "geometry",
+      "shape": "text",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "children": [
+          {
+            "text": "2. SHM 通信路径：Protobuf 字节直接进入共享内存",
+            "color": "#000000"
+          }
+        ],
+        "type": "paragraph"
+      },
+      "points": [
+        [
+          -161.71435546875,
+          39.75
+        ],
+        [
+          162.71435546875,
+          59.75
+        ]
+      ],
+      "autoSize": true
+    },
+    {
+      "id": "Nwwfn",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "children": [
+          {
+            "text": "proto::Chatter",
+            "color": "#000000"
+          }
+        ],
+        "type": "paragraph",
+        "align": "center"
+      },
+      "points": [
+        [
+          -670.3437576293945,
+          89.08333396911621
+        ],
+        [
+          -491.6666793823242,
+          132.75000190734863
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#000000",
+      "strokeWidth": 2
+    },
+    {
+      "id": "WeSir",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "children": [
+          {
+            "text": "ByteSize\n计算消息大小",
+            "color": "#000000"
+          }
+        ],
+        "type": "paragraph",
+        "align": "center"
+      },
+      "points": [
+        [
+          -416.6666717529297,
+          70.75
+        ],
+        [
+          -251.6666717529297,
+          151.08333587646484
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#000000",
+      "strokeWidth": 2
+    },
+    {
+      "id": "TBnwS",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "children": [
+          {
+            "text": "Segment Block.buf\n保存 Protobuf 字节",
+            "color": "#000000"
+          }
+        ],
+        "type": "paragraph",
+        "align": "center"
+      },
+      "points": [
+        [
+          -24.489578247070312,
+          128.75000095367432
+        ],
+        [
+          201.6354217529297,
+          209.08333683013916
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#000000",
+      "strokeWidth": 2
+    },
+    {
+      "id": "ZwnHb",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "children": [
+          {
+            "text": "ParseFromArray\n恢复 MessageT",
+            "color": "#000000"
+          }
+        ],
+        "type": "paragraph",
+        "align": "center"
+      },
+      "points": [
+        [
+          251.6354217529297,
+          128.75000095367432
+        ],
+        [
+          442.6666717529297,
+          209.08333683013916
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#000000",
+      "strokeWidth": 2
+    },
+    {
+      "id": "PepMn",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "children": [
+          {
+            "text": "接收后的\nproto::Chatter",
+            "color": "#000000"
+          }
+        ],
+        "type": "paragraph",
+        "align": "center"
+      },
+      "points": [
+        [
+          492.66666412353516,
+          128.75000095367432
+        ],
+        [
+          671.3437423706055,
+          209.08333683013916
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#000000",
+      "strokeWidth": 2
+    },
+    {
+      "id": "XzdAd",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "children": [
+          {
+            "text": "MessageInfo",
+            "color": "#000000"
+          }
+        ],
+        "type": "paragraph",
+        "align": "center"
+      },
+      "points": [
+        [
+          -655.6093826293945,
+          205.08333587646484
+        ],
+        [
+          -506.40103912353516,
+          248.75000381469727
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#000000",
+      "strokeWidth": 2
+    },
+    {
+      "id": "inYcF",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "children": [
+          {
+            "text": "写在业务字节之后",
+            "color": "#000000"
+          }
+        ],
+        "type": "paragraph",
+        "align": "center"
+      },
+      "points": [
+        [
+          -441.6666717529297,
+          201.08333587646484
+        ],
+        [
+          -226.6666717529297,
+          252.75000381469727
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#000000",
+      "strokeWidth": 2
+    },
+    {
+      "id": "MCBwP",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "children": [
+          {
+            "text": "proto::Chatter",
+            "color": "#000000"
+          }
+        ],
+        "type": "paragraph",
+        "align": "center"
+      },
+      "points": [
+        [
+          -1082.1250076293945,
+          -241.5833225250244
+        ],
+        [
+          -903.4479293823242,
+          -197.916654586792
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#000000",
+      "strokeWidth": 2
+    },
+    {
+      "id": "NPjdD",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "children": [
+          {
+            "text": "SerializeToString\n生成 Protobuf 字节",
+            "color": "#000000"
+          }
+        ],
+        "type": "paragraph",
+        "align": "center"
+      },
+      "points": [
+        [
+          -853.4479217529297,
+          -259.9166564941406
+        ],
+        [
+          -627.3229217529297,
+          -179.58332061767578
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#000000",
+      "strokeWidth": 2
+    },
+    {
+      "id": "sAGKW",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "children": [
+          {
+            "text": "UnderlayMessage.data\n保存 Protobuf 字节",
+            "color": "#000000"
+          }
+        ],
+        "type": "paragraph",
+        "align": "center"
+      },
+      "points": [
+        [
+          -577.3229217529297,
+          -259.9166564941406
+        ],
+        [
+          -312.1145782470703,
+          -179.58332061767578
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#000000",
+      "strokeWidth": 2
+    },
+    {
+      "id": "nhAmH",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "children": [
+          {
+            "text": "Fast CDR\nUnderlayMessageType 编码",
+            "color": "#000000"
+          }
+        ],
+        "type": "paragraph",
+        "align": "center"
+      },
+      "points": [
+        [
+          -262.1145782470703,
+          -259.9166564941406
+        ],
+        [
+          52.86460876464844,
+          -179.58332061767578
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#000000",
+      "strokeWidth": 2
+    },
+    {
+      "id": "PzcEY",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "children": [
+          {
+            "text": "Fast RTPS\n网络发送与接收",
+            "color": "#000000"
+          }
+        ],
+        "type": "paragraph",
+        "align": "center"
+      },
+      "points": [
+        [
+          102.86460876464844,
+          -194.7499885559082
+        ],
+        [
+          292.86460876464844,
+          -114.41665267944336
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#000000",
+      "strokeWidth": 2
+    },
+    {
+      "id": "eajdS",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "children": [
+          {
+            "text": "SubListener 取出\nUnderlayMessage.data",
+            "color": "#000000"
+          }
+        ],
+        "type": "paragraph",
+        "align": "center"
+      },
+      "points": [
+        [
+          342.86460876464844,
+          -194.7499885559082
+        ],
+        [
+          608.0729522705078,
+          -114.41665267944336
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#000000",
+      "strokeWidth": 2
+    },
+    {
+      "id": "Xnmsy",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "children": [
+          {
+            "text": "ParseFromString\n恢复 MessageT",
+            "color": "#000000"
+          }
+        ],
+        "type": "paragraph",
+        "align": "center"
+      },
+      "points": [
+        [
+          658.0729522705078,
+          -194.7499885559082
+        ],
+        [
+          854.4479522705078,
+          -114.41665267944336
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#000000",
+      "strokeWidth": 2
+    },
+    {
+      "id": "fhTpK",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "children": [
+          {
+            "text": "接收后的\nproto::Chatter",
+            "color": "#000000"
+          }
+        ],
+        "type": "paragraph",
+        "align": "center"
+      },
+      "points": [
+        [
+          904.4479446411133,
+          -194.7499885559082
+        ],
+        [
+          1083.1250228881836,
+          -114.41665267944336
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#000000",
+      "strokeWidth": 2
+    },
+    {
+      "id": "XzRRy",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "children": [
+          {
+            "text": "MessageInfo",
+            "color": "#000000"
+          }
+        ],
+        "type": "paragraph",
+        "align": "center"
+      },
+      "points": [
+        [
+          -519.3229217529297,
+          -111.24998664855957
+        ],
+        [
+          -370.1145782470703,
+          -67.58331871032715
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#000000",
+      "strokeWidth": 2
+    },
+    {
+      "id": "hcHbn",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "children": [
+          {
+            "text": "WriteParams\n发送者 / 序号",
+            "color": "#000000"
+          }
+        ],
+        "type": "paragraph",
+        "align": "center"
+      },
+      "points": [
+        [
+          -188.71353149414062,
+          -129.58332061767578
+        ],
+        [
+          -20.53643798828125,
+          -49.24998474121094
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#000000",
+      "strokeWidth": 2
+    },
+    {
+      "id": "tDSXY",
+      "type": "arrow-line",
+      "shape": "straight",
+      "source": {
+        "marker": "none",
+        "boundId": "Nwwfn",
+        "connection": [
+          0.9999996047748461,
+          0.5000076044677391
+        ]
+      },
+      "texts": [],
+      "target": {
+        "marker": "arrow",
+        "boundId": "WeSir",
+        "connection": [
+          -0.032121686345880966,
+          0.5000041335488435
+        ]
+      },
+      "opacity": 1,
+      "points": [
+        [
+          -491.66675,
+          110.91700000000003
+        ],
+        [
+          -466.66675,
+          110.91700000000003
+        ],
+        [
+          -421.96675000000005,
+          110.91700000000003
+        ]
+      ],
+      "strokeWidth": 2,
+      "strokeColor": "#000000"
+    },
+    {
+      "id": "aEYnB",
+      "type": "arrow-line",
+      "shape": "straight",
+      "source": {
+        "marker": "none",
+        "boundId": "WeSir",
+        "connection": [
+          0.9999995257753316,
+          0.5000041335488435
+        ]
+      },
+      "texts": [],
+      "target": {
+        "marker": "arrow",
+        "boundId": "TBnwS",
+        "connection": [
+          -0.022625414053862383,
+          0.10157674839837288
+        ]
+      },
+      "opacity": 1,
+      "points": [
+        [
+          -251.66674999999998,
+          110.91700000000003
+        ],
+        [
+          -125.57775000000004,
+          110.91700000000003
+        ],
+        [
+          -29.605749999999944,
+          136.90999999999997
+        ]
+      ],
+      "strokeWidth": 2,
+      "strokeColor": "#000000"
+    },
+    {
+      "id": "cHHYG",
+      "type": "arrow-line",
+      "shape": "straight",
+      "source": {
+        "marker": "none",
+        "boundId": "TBnwS",
+        "connection": [
+          0.9999992404513891,
+          0.5000041216773794
+        ]
+      },
+      "texts": [],
+      "target": {
+        "marker": "arrow",
+        "boundId": "ZwnHb",
+        "connection": [
+          -0.027745050890519745,
+          0.5000041216773794
+        ]
+      },
+      "opacity": 1,
+      "points": [
+        [
+          201.63525000000004,
+          168.91700000000003
+        ],
+        [
+          246.3352500000001,
+          168.91700000000003
+        ]
+      ],
+      "strokeWidth": 2,
+      "strokeColor": "#000000"
+    },
+    {
+      "id": "JYFbt",
+      "type": "arrow-line",
+      "shape": "straight",
+      "source": {
+        "marker": "none",
+        "boundId": "ZwnHb",
+        "connection": [
+          0.9999977922306968,
+          0.5000041216773794
+        ]
+      },
+      "texts": [],
+      "target": {
+        "marker": "arrow",
+        "boundId": "PepMn",
+        "connection": [
+          -0.029664768282173477,
+          0.5000041216773794
+        ]
+      },
+      "opacity": 1,
+      "points": [
+        [
+          442.66625,
+          168.91700000000003
+        ],
+        [
+          487.36625000000004,
+          168.91700000000003
+        ]
+      ],
+      "strokeWidth": 2,
+      "strokeColor": "#000000"
+    },
+    {
+      "id": "mzEKk",
+      "type": "arrow-line",
+      "shape": "straight",
+      "source": {
+        "marker": "none",
+        "boundId": "XzdAd",
+        "connection": [
+          1.0000019377169422,
+          0.5000075607880007
+        ]
+      },
+      "texts": [],
+      "target": {
+        "marker": "arrow",
+        "boundId": "inYcF",
+        "connection": [
+          -0.024651526730559814,
+          0.5000063900853713
+        ]
+      },
+      "opacity": 1,
+      "points": [
+        [
+          -506.40075,
+          226.91700000000003
+        ],
+        [
+          -446.96675000000005,
+          226.91700000000003
+        ]
+      ],
+      "strokeWidth": 2,
+      "strokeColor": "#000000"
+    },
+    {
+      "id": "xibZX",
+      "type": "arrow-line",
+      "shape": "straight",
+      "source": {
+        "marker": "none",
+        "boundId": "inYcF",
+        "connection": [
+          0.9999996360601382,
+          0.5000063900853713
+        ]
+      },
+      "texts": [
+        {
+          "position": 0.5,
+          "text": {
+            "children": [
+              {
+                "text": "追加到 Buffer",
+                "color": "#000000"
+              }
+            ],
+            "type": "paragraph"
+          },
+          "width": 82.7353515625,
+          "height": 20
+        }
+      ],
+      "target": {
+        "marker": "arrow",
+        "boundId": "TBnwS",
+        "connection": [
+          -0.022625414053862383,
+          0.8984314949563844
+        ]
+      },
+      "opacity": 1,
+      "points": [
+        [
+          -226.66674999999998,
+          226.91700000000003
+        ],
+        [
+          -125.57775000000004,
+          226.91700000000003
+        ],
+        [
+          -29.605749999999944,
+          200.92399999999998
+        ]
+      ],
+      "strokeWidth": 2,
+      "strokeStyle": "dotted",
+      "strokeColor": "#000000"
+    },
+    {
+      "id": "KQsdM",
+      "type": "arrow-line",
+      "shape": "straight",
+      "source": {
+        "marker": "none",
+        "boundId": "MCBwP",
+        "connection": [
+          0.9999996047748458,
+          0.5000076044677384
+        ]
+      },
+      "texts": [],
+      "target": {
+        "marker": "arrow",
+        "boundId": "NPjdD",
+        "connection": [
+          -0.023438709771455183,
+          0.5000041335488432
+        ]
+      },
+      "opacity": 1,
+      "points": [
+        [
+          -903.448,
+          -219.74965649414062
+        ],
+        [
+          -858.748,
+          -219.74965649414062
+        ]
+      ],
+      "strokeWidth": 2,
+      "strokeColor": "#000000"
+    },
+    {
+      "id": "wRQpc",
+      "type": "arrow-line",
+      "shape": "straight",
+      "source": {
+        "marker": "none",
+        "boundId": "NPjdD",
+        "connection": [
+          0.999999653965416,
+          0.5000041335488432
+        ]
+      },
+      "texts": [],
+      "target": {
+        "marker": "arrow",
+        "boundId": "sAGKW",
+        "connection": [
+          -0.01998458335438177,
+          0.5000041335488432
+        ]
+      },
+      "opacity": 1,
+      "points": [
+        [
+          -627.323,
+          -219.74965649414062
+        ],
+        [
+          -582.623,
+          -219.74965649414062
+        ]
+      ],
+      "strokeWidth": 2,
+      "strokeColor": "#000000"
+    },
+    {
+      "id": "yGZmc",
+      "type": "arrow-line",
+      "shape": "straight",
+      "source": {
+        "marker": "none",
+        "boundId": "sAGKW",
+        "connection": [
+          0.999998409729784,
+          0.5000041335488432
+        ]
+      },
+      "texts": [],
+      "target": {
+        "marker": "arrow",
+        "boundId": "nhAmH",
+        "connection": [
+          -0.016827847589601055,
+          0.5000041335488432
+        ]
+      },
+      "opacity": 1,
+      "points": [
+        [
+          -312.115,
+          -219.74965649414062
+        ],
+        [
+          -267.41499999999996,
+          -219.74965649414062
+        ]
+      ],
+      "strokeWidth": 2,
+      "strokeColor": "#000000"
+    },
+    {
+      "id": "bbNee",
+      "type": "arrow-line",
+      "shape": "straight",
+      "source": {
+        "marker": "none",
+        "boundId": "nhAmH",
+        "connection": [
+          1.0000012420990583,
+          0.5000041335488432
+        ]
+      },
+      "texts": [],
+      "target": {
+        "marker": "arrow",
+        "boundId": "PzcEY",
+        "connection": [
+          0.08620205913342895,
+          -0.03148964138776086
+        ]
+      },
+      "opacity": 1,
+      "points": [
+        [
+          52.86500000000001,
+          -219.74965649414062
+        ],
+        [
+          77.86500000000001,
+          -219.74965649414062
+        ],
+        [
+          119.24299999999994,
+          -197.27965649414062
+        ]
+      ],
+      "strokeWidth": 2,
+      "strokeColor": "#000000"
+    },
+    {
+      "id": "cjADk",
+      "type": "arrow-line",
+      "shape": "straight",
+      "source": {
+        "marker": "none",
+        "boundId": "PzcEY",
+        "connection": [
+          1.0000020591334293,
+          0.49999581896530026
+        ]
+      },
+      "texts": [],
+      "target": {
+        "marker": "arrow",
+        "boundId": "eajdS",
+        "connection": [
+          -0.019982813114366803,
+          0.49999581896530026
+        ]
+      },
+      "opacity": 1,
+      "points": [
+        [
+          292.865,
+          -154.58365649414063
+        ],
+        [
+          337.56500000000005,
+          -154.58365649414063
+        ]
+      ],
+      "strokeWidth": 2,
+      "strokeColor": "#000000"
+    },
+    {
+      "id": "KeAGk",
+      "type": "arrow-line",
+      "shape": "straight",
+      "source": {
+        "marker": "none",
+        "boundId": "eajdS",
+        "connection": [
+          1.000000179969799,
+          0.49999581896530026
+        ]
+      },
+      "texts": [],
+      "target": {
+        "marker": "arrow",
+        "boundId": "Xnmsy",
+        "connection": [
+          -0.026988935814171364,
+          0.49999581896530026
+        ]
+      },
+      "opacity": 1,
+      "points": [
+        [
+          608.0730000000001,
+          -154.58365649414063
+        ],
+        [
+          652.7729999999999,
+          -154.58365649414063
+        ]
+      ],
+      "strokeWidth": 2,
+      "strokeColor": "#000000"
+    },
+    {
+      "id": "rheYk",
+      "type": "arrow-line",
+      "shape": "straight",
+      "source": {
+        "marker": "none",
+        "boundId": "Xnmsy",
+        "connection": [
+          1.0000002430527932,
+          0.49999581896530026
+        ]
+      },
+      "texts": [],
+      "target": {
+        "marker": "arrow",
+        "boundId": "fhTpK",
+        "connection": [
+          -0.029662140735168818,
+          0.49999581896530026
+        ]
+      },
+      "opacity": 1,
+      "points": [
+        [
+          854.4480000000001,
+          -154.58365649414063
+        ],
+        [
+          899.1479999999999,
+          -154.58365649414063
+        ]
+      ],
+      "strokeWidth": 2,
+      "strokeColor": "#000000"
+    },
+    {
+      "id": "acCdz",
+      "type": "arrow-line",
+      "shape": "straight",
+      "source": {
+        "marker": "none",
+        "boundId": "XzRRy",
+        "connection": [
+          0.999997173395805,
+          0.4999999126405232
+        ]
+      },
+      "texts": [],
+      "target": {
+        "marker": "arrow",
+        "boundId": "hcHbn",
+        "connection": [
+          -0.03151718462582845,
+          0.4999999525141434
+        ]
+      },
+      "opacity": 1,
+      "points": [
+        [
+          -370.115,
+          -89.41665649414062
+        ],
+        [
+          -287.115,
+          -89.41665649414062
+        ],
+        [
+          -194.014,
+          -89.41665649414062
+        ]
+      ],
+      "strokeWidth": 2,
+      "strokeColor": "#000000"
+    },
+    {
+      "id": "JHpey",
+      "type": "arrow-line",
+      "shape": "straight",
+      "source": {
+        "marker": "none",
+        "boundId": "hcHbn",
+        "connection": [
+          1.0000026043278074,
+          0.4999999525141434
+        ]
+      },
+      "texts": [],
+      "target": {
+        "marker": "arrow",
+        "boundId": "PzcEY",
+        "connection": [
+          0.08620205913342895,
+          1.0314812793183614
+        ]
+      },
+      "opacity": 1,
+      "points": [
+        [
+          -20.536000000000058,
+          -89.41665649414062
+        ],
+        [
+          77.86500000000001,
+          -89.41665649414062
+        ],
+        [
+          119.24299999999994,
+          -111.88765649414063
+        ]
+      ],
+      "strokeWidth": 2,
+      "strokeColor": "#000000"
+    }
+  ],
+  "viewport": {
+    "zoom": 0.9,
+    "origination": [
+      -1422.2222222222222,
+      -725
+    ]
+  },
+  "theme": {
+    "themeColorMode": "default"
+  }
+}
