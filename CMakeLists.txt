@@ -33,6 +33,24 @@ target_compile_options(mini_cybert_log PRIVATE
   -Werror
 )
 
+# CMW 基础运行信息、状态和角色元数据，不依赖 Transport 与 Node。
+add_library(mini_cybert_common_runtime STATIC
+  common/global_data.cpp
+)
+target_include_directories(mini_cybert_common_runtime PUBLIC
+  "${CMAKE_CURRENT_SOURCE_DIR}"
+)
+target_compile_features(mini_cybert_common_runtime PUBLIC cxx_std_20)
+target_link_libraries(mini_cybert_common_runtime PRIVATE
+  mini_cybert_log
+)
+target_compile_options(mini_cybert_common_runtime PRIVATE
+  -Wall
+  -Wextra
+  -Wpedantic
+  -Werror
+)
+
 add_library(mini_cybert_time STATIC
   time/duration.cpp
   time/rate.cpp
@@ -181,6 +199,7 @@ set(MINI_CYBERT_TEST_SOURCES
   tests/blocker_test.cpp
   tests/cache_buffer_test.cpp
   tests/channel_buffer_test.cpp
+  tests/common_infrastructure_test.cpp
   tests/coroutine_test.cpp
   tests/data_dispatcher_test.cpp
   tests/data_notifier_test.cpp
@@ -292,6 +311,9 @@ if(MINI_CYBERT_AVAILABLE_TESTS)
     endif()
     if(test_target STREQUAL "blocker_test")
       target_link_libraries(${test_target} PRIVATE mini_cybert_blocker)
+    endif()
+    if(test_target STREQUAL "common_infrastructure_test")
+      target_link_libraries(${test_target} PRIVATE mini_cybert_common_runtime)
     endif()
     if(test_target MATCHES
         "^(message_header|message_traits|protobuf_factory|raw_message)_test$")
