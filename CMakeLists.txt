@@ -139,6 +139,16 @@ target_include_directories(mini_cybert_blocker INTERFACE
 )
 target_compile_features(mini_cybert_blocker INTERFACE cxx_std_20)
 
+# CMW 风格传输接口和进程内发布订阅后端。
+add_library(mini_cybert_transport INTERFACE)
+target_include_directories(mini_cybert_transport INTERFACE
+  "${CMAKE_CURRENT_SOURCE_DIR}"
+)
+target_compile_features(mini_cybert_transport INTERFACE cxx_std_20)
+target_link_libraries(mini_cybert_transport INTERFACE
+  mini_cybert_common_runtime
+)
+
 # Keep Debug symbols enabled for the default single-config build.
 if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
   set(CMAKE_BUILD_TYPE Debug CACHE STRING "Build type" FORCE)
@@ -206,6 +216,7 @@ set(MINI_CYBERT_TEST_SOURCES
   tests/data_visitor_test.cpp
   tests/data_wait_test.cpp
   tests/for_each_test.cpp
+  tests/in_process_transport_test.cpp
   tests/log_test.cpp
   tests/macros_test.cpp
   tests/message_header_test.cpp
@@ -311,6 +322,9 @@ if(MINI_CYBERT_AVAILABLE_TESTS)
     endif()
     if(test_target STREQUAL "blocker_test")
       target_link_libraries(${test_target} PRIVATE mini_cybert_blocker)
+    endif()
+    if(test_target STREQUAL "in_process_transport_test")
+      target_link_libraries(${test_target} PRIVATE mini_cybert_transport)
     endif()
     if(test_target STREQUAL "common_infrastructure_test")
       target_link_libraries(${test_target} PRIVATE mini_cybert_common_runtime)
