@@ -149,6 +149,30 @@ target_link_libraries(mini_cybert_transport INTERFACE
   mini_cybert_common_runtime
 )
 
+# CMW 风格 Node、Publisher、Subscriber 和初始化入口。
+add_library(mini_cybert_node STATIC
+  node/node.cpp
+  init.cpp
+)
+target_include_directories(mini_cybert_node PUBLIC
+  "${CMAKE_CURRENT_SOURCE_DIR}"
+)
+target_compile_features(mini_cybert_node PUBLIC cxx_std_20)
+target_link_libraries(mini_cybert_node PUBLIC
+  mini_cybert_transport
+  mini_cybert_blocker
+  mini_cybert_message
+)
+target_link_libraries(mini_cybert_node PRIVATE
+  mini_cybert_log
+)
+target_compile_options(mini_cybert_node PRIVATE
+  -Wall
+  -Wextra
+  -Wpedantic
+  -Werror
+)
+
 # Keep Debug symbols enabled for the default single-config build.
 if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
   set(CMAKE_BUILD_TYPE Debug CACHE STRING "Build type" FORCE)
@@ -221,6 +245,7 @@ set(MINI_CYBERT_TEST_SOURCES
   tests/macros_test.cpp
   tests/message_header_test.cpp
   tests/message_traits_test.cpp
+  tests/node_test.cpp
   tests/object_pool_test.cpp
   tests/protobuf_factory_test.cpp
   tests/raw_message_test.cpp
@@ -328,6 +353,9 @@ if(MINI_CYBERT_AVAILABLE_TESTS)
     endif()
     if(test_target STREQUAL "common_infrastructure_test")
       target_link_libraries(${test_target} PRIVATE mini_cybert_common_runtime)
+    endif()
+    if(test_target STREQUAL "node_test")
+      target_link_libraries(${test_target} PRIVATE mini_cybert_node)
     endif()
     if(test_target MATCHES
         "^(message_header|message_traits|protobuf_factory|raw_message)_test$")
