@@ -149,6 +149,16 @@ target_link_libraries(mini_cybert_transport INTERFACE
   mini_cybert_common_runtime
 )
 
+# CMW 风格本地拓扑注册和变更监听。
+add_library(mini_cybert_discovery INTERFACE)
+target_include_directories(mini_cybert_discovery INTERFACE
+  "${CMAKE_CURRENT_SOURCE_DIR}"
+)
+target_compile_features(mini_cybert_discovery INTERFACE cxx_std_20)
+target_link_libraries(mini_cybert_discovery INTERFACE
+  mini_cybert_common_runtime
+)
+
 # CMW 风格 Node、Publisher、Subscriber 和初始化入口。
 add_library(mini_cybert_node STATIC
   node/node.cpp
@@ -160,6 +170,7 @@ target_include_directories(mini_cybert_node PUBLIC
 target_compile_features(mini_cybert_node PUBLIC cxx_std_20)
 target_link_libraries(mini_cybert_node PUBLIC
   mini_cybert_transport
+  mini_cybert_discovery
   mini_cybert_blocker
   mini_cybert_message
 )
@@ -254,6 +265,7 @@ set(MINI_CYBERT_TEST_SOURCES
   tests/task_context_test.cpp
   tests/thread_pool_test.cpp
   tests/time_test.cpp
+  tests/topology_test.cpp
   tests/unbounded_queue_test.cpp
   tests/wait_strategy_test.cpp
 )
@@ -355,6 +367,9 @@ if(MINI_CYBERT_AVAILABLE_TESTS)
       target_link_libraries(${test_target} PRIVATE mini_cybert_common_runtime)
     endif()
     if(test_target STREQUAL "node_test")
+      target_link_libraries(${test_target} PRIVATE mini_cybert_node)
+    endif()
+    if(test_target STREQUAL "topology_test")
       target_link_libraries(${test_target} PRIVATE mini_cybert_node)
     endif()
     if(test_target MATCHES

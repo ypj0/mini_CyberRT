@@ -15,6 +15,7 @@
 #include <vector>
 
 #include "blocker/blocker.h"
+#include "discovery/topology_manager.h"
 #include "node/subscriber_base.h"
 #include "transport/receiver/receiver.h"
 #include "transport/transport.h"
@@ -63,13 +64,19 @@ class Subscriber final : public SubscriberBase {
   ~Subscriber() override { Shutdown(); }
 
   bool Init() override {
+    ReceiverPtr receiver;
+    std::shared_ptr<discovery::ChannelManager> channel_manager;
     {
       std::lock_guard<std::mutex> lock(lifecycle_mutex_);
       if (initialized_.load(std::memory_order_acquire)) {
         return true;
       }
+      if (initializing_) {
+        return false;
+      }
+      initializing_ = true;
 
-      receiver_ =
+      receiver =
           transport::Transport::Instance()->CreateReceiver<MessageT>(
               role_attr_,
               [this](const std::shared_ptr<MessageT>& message,
@@ -77,10 +84,26 @@ class Subscriber final : public SubscriberBase {
                      const config::RoleAttributes&) {
                 Enqueue(message);
               });
-      if (receiver_ == nullptr) {
+      if (receiver == nullptr) {
+        initializing_ = false;
         return false;
       }
-      receiver_->Enable();
+      channel_manager =
+          discovery::TopologyManager::Instance()->channel_manager();
+    }
+
+    if (!channel_manager->Join(role_attr_, config::ROLE_READER)) {
+      std::lock_guard<std::mutex> lock(lifecycle_mutex_);
+      initializing_ = false;
+      return false;
+    }
+    receiver->Enable();
+
+    {
+      std::lock_guard<std::mutex> lock(lifecycle_mutex_);
+      receiver_ = std::move(receiver);
+      channel_manager_ = std::move(channel_manager);
+      initializing_ = false;
       initialized_.store(true, std::memory_order_release);
     }
     return true;
@@ -88,15 +111,20 @@ class Subscriber final : public SubscriberBase {
 
   void Shutdown() override {
     ReceiverPtr receiver;
+    std::shared_ptr<discovery::ChannelManager> channel_manager;
     {
       std::lock_guard<std::mutex> lock(lifecycle_mutex_);
       if (!initialized_.exchange(false, std::memory_order_acq_rel)) {
         return;
       }
       receiver = std::move(receiver_);
+      channel_manager = std::move(channel_manager_);
     }
     if (receiver != nullptr) {
       receiver->Disable();
+    }
+    if (channel_manager != nullptr) {
+      channel_manager->Leave(role_attr_, config::ROLE_READER);
     }
   }
 
@@ -129,6 +157,25 @@ class Subscriber final : public SubscriberBase {
   bool Empty() const override { return blocker_->IsObservedEmpty(); }
   bool HasReceived() const override {
     return !blocker_->IsPublishedEmpty();
+  }
+
+  bool HasPublisher() const override {
+    auto manager = ChannelManagerSnapshot();
+    return manager != nullptr &&
+           manager->HasWriter(role_attr_.channel_name);
+  }
+
+  void GetPublishers(
+      std::vector<config::RoleAttributes>* publishers) const override {
+    if (publishers == nullptr) {
+      return;
+    }
+    auto manager = ChannelManagerSnapshot();
+    if (manager == nullptr) {
+      publishers->clear();
+      return;
+    }
+    manager->GetWritersOfChannel(role_attr_.channel_name, publishers);
   }
   std::uint32_t PendingQueueSize() const override {
     return pending_queue_size_;
@@ -172,10 +219,18 @@ class Subscriber final : public SubscriberBase {
   }
 
  private:
-  std::mutex lifecycle_mutex_;
+  std::shared_ptr<discovery::ChannelManager>
+  ChannelManagerSnapshot() const {
+    std::lock_guard<std::mutex> lock(lifecycle_mutex_);
+    return channel_manager_;
+  }
+
+  mutable std::mutex lifecycle_mutex_;
+  bool initializing_ = false;
   CallbackFunc<MessageT> callback_;
   std::uint32_t pending_queue_size_;
   ReceiverPtr receiver_;
+  std::shared_ptr<discovery::ChannelManager> channel_manager_;
   BlockerPtr blocker_;
   std::atomic<std::int64_t> latest_receive_ns_{0};
   std::atomic<std::int64_t> receive_interval_ns_{0};

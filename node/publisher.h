@@ -10,6 +10,7 @@
 #include <vector>
 
 #include "node/publisher_base.h"
+#include "discovery/topology_manager.h"
 #include "transport/transport.h"
 #include "transport/transmitter/transmitter.h"
 
@@ -33,34 +34,65 @@ class Publisher final : public PublisherBase {
   ~Publisher() override { Shutdown(); }
 
   bool Init() override {
-    std::lock_guard<std::mutex> lock(mutex_);
-    if (initialized_.load(std::memory_order_acquire)) {
-      return true;
+    TransmitterPtr transmitter;
+    std::shared_ptr<discovery::ChannelManager> channel_manager;
+    {
+      std::lock_guard<std::mutex> lock(mutex_);
+      if (initialized_.load(std::memory_order_acquire)) {
+        return true;
+      }
+      if (initializing_) {
+        return false;
+      }
+      initializing_ = true;
+
+      transmitter =
+          transport::Transport::Instance()->CreateTransmitter<MessageT>(
+              role_attr_);
+      if (transmitter == nullptr) {
+        initializing_ = false;
+        return false;
+      }
+
+      role_attr_.id = transmitter->id().HashValue();
+      transmitter->Enable();
+      channel_manager =
+          discovery::TopologyManager::Instance()->channel_manager();
     }
 
-    transmitter_ =
-        transport::Transport::Instance()->CreateTransmitter<MessageT>(
-            role_attr_);
-    if (transmitter_ == nullptr) {
+    if (!channel_manager->Join(role_attr_,
+                               config::ROLE_WRITER)) {
+      transmitter->Disable();
+      std::lock_guard<std::mutex> lock(mutex_);
+      initializing_ = false;
       return false;
     }
 
-    role_attr_.id = transmitter_->id().HashValue();
-    transmitter_->Enable();
-    initialized_.store(true, std::memory_order_release);
+    {
+      std::lock_guard<std::mutex> lock(mutex_);
+      transmitter_ = std::move(transmitter);
+      channel_manager_ = std::move(channel_manager);
+      initializing_ = false;
+      initialized_.store(true, std::memory_order_release);
+    }
     return true;
   }
 
   void Shutdown() override {
     TransmitterPtr transmitter;
+    std::shared_ptr<discovery::ChannelManager> channel_manager;
     {
       std::lock_guard<std::mutex> lock(mutex_);
       if (!initialized_.exchange(false, std::memory_order_acq_rel)) {
         return;
       }
       transmitter = std::move(transmitter_);
+      channel_manager = std::move(channel_manager_);
     }
     transmitter->Disable();
+    if (channel_manager != nullptr) {
+      channel_manager->Leave(role_attr_, config::ROLE_WRITER);
+    }
   }
 
   bool Publish(const MessageT& message) {
@@ -80,19 +112,36 @@ class Publisher final : public PublisherBase {
     return transmitter->Transmit(message);
   }
 
-  // 拓扑模块接入前保留 CMW 接口。当前只能确认通信后端是否仍有接收者，
-  // 无法提供完整 RoleAttributes 列表。
-  bool HasSubscriber() override { return false; }
+  bool HasSubscriber() override {
+    auto manager = ChannelManagerSnapshot();
+    return manager != nullptr &&
+           manager->HasReader(role_attr_.channel_name);
+  }
+
   void GetSubscribers(
       std::vector<config::RoleAttributes>* subscribers) override {
-    if (subscribers != nullptr) {
-      subscribers->clear();
+    if (subscribers == nullptr) {
+      return;
     }
+    auto manager = ChannelManagerSnapshot();
+    if (manager == nullptr) {
+      subscribers->clear();
+      return;
+    }
+    manager->GetReadersOfChannel(role_attr_.channel_name, subscribers);
   }
 
  private:
-  std::mutex mutex_;
+  std::shared_ptr<discovery::ChannelManager>
+  ChannelManagerSnapshot() const {
+    std::lock_guard<std::mutex> lock(mutex_);
+    return channel_manager_;
+  }
+
+  mutable std::mutex mutex_;
+  bool initializing_ = false;
   TransmitterPtr transmitter_;
+  std::shared_ptr<discovery::ChannelManager> channel_manager_;
 };
 
 }  // namespace cyber

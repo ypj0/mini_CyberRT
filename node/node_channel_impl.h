@@ -11,6 +11,7 @@
 
 #include "common/global_data.h"
 #include "config/role_attributes.h"
+#include "discovery/topology_manager.h"
 #include "message/message_traits.h"
 #include "node/publisher.h"
 #include "node/subscriber.h"
@@ -48,6 +49,16 @@ class NodeChannelImpl {
     node_attr_.node_name = node_name_;
     node_attr_.node_id =
         common::GlobalData::RegisterNode(node_name_);
+    node_manager_ =
+        discovery::TopologyManager::Instance()->node_manager();
+    node_joined_ =
+        node_manager_->Join(node_attr_, config::ROLE_NODE);
+  }
+
+  ~NodeChannelImpl() {
+    if (node_joined_ && node_manager_ != nullptr) {
+      node_manager_->Leave(node_attr_, config::ROLE_NODE);
+    }
   }
 
   const std::string& NodeName() const noexcept { return node_name_; }
@@ -131,6 +142,8 @@ class NodeChannelImpl {
   std::string node_name_;
   config::RoleAttributes node_attr_;
   std::atomic<std::uint64_t> endpoint_counter_{1};
+  std::shared_ptr<discovery::NodeManager> node_manager_;
+  bool node_joined_ = false;
 };
 
 }  // namespace cyber
