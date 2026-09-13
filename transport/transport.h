@@ -14,6 +14,8 @@
 #include "transport/in_process/in_process_receiver.h"
 #include "transport/in_process/in_process_transmitter.h"
 #include "transport/receiver/receiver.h"
+#include "transport/shm/shm_receiver.h"
+#include "transport/shm/shm_transmitter.h"
 #include "transport/transmitter/transmitter.h"
 
 namespace cyber {
@@ -22,8 +24,8 @@ namespace transport {
 /**
  * @brief 对齐 CMW Transport 的发送端/接收端创建入口。
  *
- * 当前支持进程内传输。RTPS、SHM 和 HYBRID 返回 nullptr，不冒充已经实现，
- * 后续可在相同工厂接口下增加真实后端。
+ * 当前支持进程内传输和 POSIX 共享内存。RTPS/HYBRID 返回 nullptr，不冒充
+ * 已经实现，后续可在相同工厂接口下增加真实网络后端。
  */
 class Transport {
  public:
@@ -53,10 +55,17 @@ class Transport {
       const config::RoleAttributes& attr,
       config::OptionalMode mode =
           config::OptionalMode::kIntraProcess) {
-    if (IsUnavailable(mode) || attr.channel_id == 0) {
+    if (IsShutdown() || attr.channel_id == 0) {
       return nullptr;
     }
-    return std::make_shared<InProcessTransmitter<MessageT>>(attr);
+    switch (mode) {
+      case config::OptionalMode::kIntraProcess:
+        return std::make_shared<InProcessTransmitter<MessageT>>(attr);
+      case config::OptionalMode::kShm:
+        return std::make_shared<ShmTransmitter<MessageT>>(attr);
+      default:
+        return nullptr;
+    }
   }
 
   template <typename MessageT>
@@ -65,12 +74,20 @@ class Transport {
       typename Receiver<MessageT>::MessageListener listener,
       config::OptionalMode mode =
           config::OptionalMode::kIntraProcess) {
-    if (IsUnavailable(mode) || attr.channel_id == 0 ||
+    if (IsShutdown() || attr.channel_id == 0 ||
         !listener) {
       return nullptr;
     }
-    return std::make_shared<InProcessReceiver<MessageT>>(
-        attr, std::move(listener));
+    switch (mode) {
+      case config::OptionalMode::kIntraProcess:
+        return std::make_shared<InProcessReceiver<MessageT>>(
+            attr, std::move(listener));
+      case config::OptionalMode::kShm:
+        return std::make_shared<ShmReceiver<MessageT>>(
+            attr, std::move(listener));
+      default:
+        return nullptr;
+    }
   }
 
  private:
@@ -78,9 +95,8 @@ class Transport {
   Transport(const Transport&) = delete;
   Transport& operator=(const Transport&) = delete;
 
-  bool IsUnavailable(config::OptionalMode mode) const noexcept {
-    return shutdown_.load(std::memory_order_acquire) ||
-           mode != config::OptionalMode::kIntraProcess;
+  bool IsShutdown() const noexcept {
+    return shutdown_.load(std::memory_order_acquire);
   }
 
   std::atomic<bool> shutdown_{false};

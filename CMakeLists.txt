@@ -147,6 +147,8 @@ target_include_directories(mini_cybert_transport INTERFACE
 target_compile_features(mini_cybert_transport INTERFACE cxx_std_20)
 target_link_libraries(mini_cybert_transport INTERFACE
   mini_cybert_common_runtime
+  mini_cybert_message
+  Threads::Threads
 )
 
 # CMW 风格本地拓扑注册和变更监听。
@@ -262,6 +264,7 @@ set(MINI_CYBERT_TEST_SOURCES
   tests/raw_message_test.cpp
   tests/scheduler_test.cpp
   tests/signal_test.cpp
+  tests/shm_transport_test.cpp
   tests/task_context_test.cpp
   tests/thread_pool_test.cpp
   tests/time_test.cpp
@@ -361,6 +364,9 @@ if(MINI_CYBERT_AVAILABLE_TESTS)
       target_link_libraries(${test_target} PRIVATE mini_cybert_blocker)
     endif()
     if(test_target STREQUAL "in_process_transport_test")
+      target_link_libraries(${test_target} PRIVATE mini_cybert_transport)
+    endif()
+    if(test_target STREQUAL "shm_transport_test")
       target_link_libraries(${test_target} PRIVATE mini_cybert_transport)
     endif()
     if(test_target STREQUAL "common_infrastructure_test")

@@ -3,8 +3,8 @@
 Transport 位于 Publisher/Subscriber 和一个具体传输后端之间。
 
 CMW 的实现同时包含 Fast DDS 和共享内存，并且与自定义序列化、拓扑发现和主动
-通知深度关联。当前项目先保留 CMW 的端点接口，实现一套进程内后端，让完整发布
-订阅链路可以在不依赖外部 DDS 的情况下测试。
+通知深度关联。当前项目保留 CMW 的端点接口，实现了进程内和 POSIX 共享内存
+两个后端。Fast DDS 需要额外的外部依赖，因此尚未移植。
 
 ## 接口结构
 
@@ -94,8 +94,13 @@ Subscriber<string>("topic")
 - `kHybrid`
 - `kIntraProcess`
 
-当前工厂真正实现的是 `kIntraProcess`。请求 RTPS、SHM 或 HYBRID 时返回
-nullptr，而不是悄悄降级成进程内发送，避免业务误以为网络或共享内存已经工作。
+当前工厂实现：
+
+- `kIntraProcess`：同一进程中的直接对象传递。
+- `kShm`：同一主机不同进程之间的 POSIX 共享内存传输。
+
+请求 RTPS 或 HYBRID 时返回 nullptr，而不是悄悄降级成其他模式，避免业务误以为
+网络传输已经工作。
 
 后续接入真实后端不会改变 Publisher 和 Subscriber 使用的模板接口，只需要在
 Transport 工厂中增加对应实现。
@@ -111,6 +116,84 @@ Transport 工厂中增加对应实现。
 
 业务消息直接以 `shared_ptr<MessageT>` 传递，因此接收者和发送者共享同一个
 对象。
+
+## 共享内存后端
+
+共享内存后端使用与普通消息相同的 message_traits 接口：
+
+```text
+Publisher Publish
+→ message::SerializeToHC
+→ 写入 POSIX 共享内存
+→ ShmReceiver 轮询 generation
+→ message::ParseFromHC
+→ Receiver 回调
+```
+
+因此它使用的是项目已经选定的 Protobuf/RawMessage 序列化体系，而不是 CMW 的
+自定义 DataStream。
+
+### 共享内存布局
+
+每个 Channel 和消息类型组合对应一个独立的 POSIX 共享内存段：
+
+```text
+ShmHeader（64 字节）
+Payload（最大 1 MiB）
+```
+
+ShmHeader 保存：
+
+- generation
+- sender_id
+- message_seq
+- payload_size
+- magic 和 version
+
+发送方在共享文件锁内完成以下顺序：
+
+1. 写 sender、seq 和 payload 长度。
+2. 写完整 HC 字节。
+3. 最后更新 generation。
+
+读取方看到 generation 改变后，在共享锁内复制 payload，再解析成 MessageT。
+
+先写正文、最后发布 generation，避免读取者看到“序号已更新但正文还没写完”的
+半成品消息。
+
+### 为什么共享内存保存的是字节而不是对象
+
+不同进程拥有不同的虚拟地址空间，一个进程中的 `shared_ptr<MessageT>` 地址
+在另一个进程中无效。
+
+共享内存只能传递普通字节，因此发送前必须序列化，接收后必须重新构造对象。
+进程内后端可以直接共享 `shared_ptr`，但共享内存后端不能这样做。
+
+### 当前共享内存策略
+
+当前每个 Channel 只保存最新一条 HC 消息，容量最大约 1 MiB。历史深度和多条
+消息缓存由 Subscriber 的 Blocker 负责。
+
+ShmReceiver 使用一个轮询线程，每 1ms 检查 generation。它适合验证跨进程功能，
+不等价于 CMW 完整的 Block 队列、Notifier 和动态扩容实现。
+
+共享内存名称由 `channel_id` 和消息类型共同生成，因此同一 Channel 的不同消息
+类型不会互相解析。
+
+### 跨进程生命周期
+
+共享内存对象由系统 `/dev/shm` 管理，进程退出后名称可能继续存在。Transmitter
+和 Receiver 销毁会关闭映射，但不会自动删除共享对象；需要清理时调用
+`shm::RemoveSegment<MessageT>(channel_id)`。
+
+### 共享内存测试
+
+`tests/shm_transport_test.cpp` 包含：
+
+- fork 子进程创建 ShmReceiver。
+- 父进程通过 ShmTransmitter 发布 RawMessage。
+- 验证子进程解析并收到完整字符串。
+- 超过最大尺寸的消息被拒绝。
 
 ## 当前 MessageInfo
 
@@ -135,3 +218,6 @@ timestamp_ns 字段已保留，具体后端可以在需要时填写。
 - 不同 Channel 隔离
 - 不同消息类型隔离
 - 空回调、无 Channel ID 和未实现后端拒绝创建
+- Receiver 没有 Disable 时释放不会泄漏弱引用
+
+`tests/shm_transport_test.cpp` 覆盖跨进程共享内存发布、反序列化和消息尺寸限制。

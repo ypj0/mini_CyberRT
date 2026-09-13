@@ -153,7 +153,7 @@ TEST(InProcessTransportTest, RejectsUnsupportedBackendsAndInvalidInput) {
                 attributes, config::OptionalMode::kRtps),
             nullptr);
   EXPECT_EQ(factory->CreateTransmitter<int>(
-                attributes, config::OptionalMode::kShm),
+                attributes, config::OptionalMode::kHybrid),
             nullptr);
 
   config::RoleAttributes invalid = attributes;
