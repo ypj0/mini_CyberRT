@@ -38,12 +38,14 @@ TEST(InProcessTransportTest, DeliversMessagesAndMetadata) {
         received = message;
         received_info = info;
         receiver_attributes = attr;
-      });
+      },
+      config::OptionalMode::kIntraProcess);
   ASSERT_NE(receiver, nullptr);
   receiver->Enable();
 
   auto transmitter =
-      factory->CreateTransmitter<std::string>(attributes);
+      factory->CreateTransmitter<std::string>(
+          attributes, config::OptionalMode::kIntraProcess);
   ASSERT_NE(transmitter, nullptr);
 
   const auto first = std::make_shared<std::string>("first");
@@ -72,17 +74,20 @@ TEST(InProcessTransportTest, SupportsMultipleReceiversAndDisable) {
       [&](const std::shared_ptr<int>&,
           const MessageInfo&, const config::RoleAttributes&) {
         ++first_count;
-      });
+      },
+      config::OptionalMode::kIntraProcess);
   auto second = factory->CreateReceiver<int>(
       attributes,
       [&](const std::shared_ptr<int>&,
           const MessageInfo&, const config::RoleAttributes&) {
         ++second_count;
-      });
+      },
+      config::OptionalMode::kIntraProcess);
   first->Enable();
   second->Enable();
 
-  auto transmitter = factory->CreateTransmitter<int>(attributes);
+  auto transmitter = factory->CreateTransmitter<int>(
+      attributes, config::OptionalMode::kIntraProcess);
   ASSERT_TRUE(transmitter->Transmit(std::make_shared<int>(1)));
   EXPECT_EQ(first_count.load(), 1);
   EXPECT_EQ(second_count.load(), 1);
@@ -109,16 +114,20 @@ TEST(InProcessTransportTest, IsolatesChannelsAndMessageTypes) {
       [&](const std::shared_ptr<int>&,
           const MessageInfo&, const config::RoleAttributes&) {
         ++calls;
-      });
+      },
+      config::OptionalMode::kIntraProcess);
   receiver->Enable();
 
   auto other_channel =
-      factory->CreateTransmitter<int>(second_attributes);
+      factory->CreateTransmitter<int>(
+          second_attributes,
+          config::OptionalMode::kIntraProcess);
   EXPECT_FALSE(other_channel->Transmit(std::make_shared<int>(1)));
   EXPECT_EQ(calls.load(), 0);
 
   auto other_type =
-      factory->CreateTransmitter<std::string>(first_attributes);
+      factory->CreateTransmitter<std::string>(
+          first_attributes, config::OptionalMode::kIntraProcess);
   EXPECT_FALSE(other_type->Transmit(
       std::make_shared<std::string>("wrong type")));
   EXPECT_EQ(calls.load(), 0);
@@ -136,11 +145,13 @@ TEST(InProcessTransportTest, DoesNotRetainDestroyedReceivers) {
         [&](const std::shared_ptr<int>&,
             const MessageInfo&, const config::RoleAttributes&) {
           ++calls;
-        });
+        },
+        config::OptionalMode::kIntraProcess);
     receiver->Enable();
   }
 
-  auto transmitter = factory->CreateTransmitter<int>(attributes);
+  auto transmitter = factory->CreateTransmitter<int>(
+      attributes, config::OptionalMode::kIntraProcess);
   EXPECT_FALSE(transmitter->Transmit(std::make_shared<int>(1)));
   EXPECT_EQ(calls.load(), 0);
 }
@@ -150,18 +161,17 @@ TEST(InProcessTransportTest, RejectsUnsupportedBackendsAndInvalidInput) {
   auto* factory = Transport::Instance();
 
   EXPECT_EQ(factory->CreateTransmitter<int>(
-                attributes, config::OptionalMode::kRtps),
-            nullptr);
-  EXPECT_EQ(factory->CreateTransmitter<int>(
                 attributes, config::OptionalMode::kHybrid),
             nullptr);
 
   config::RoleAttributes invalid = attributes;
   invalid.channel_id = 0;
-  EXPECT_EQ(factory->CreateTransmitter<int>(invalid), nullptr);
+  EXPECT_EQ(factory->CreateTransmitter<int>(
+                invalid, config::OptionalMode::kIntraProcess),
+            nullptr);
 
   EXPECT_EQ(factory->CreateReceiver<int>(
-                attributes, {}),
+                attributes, {}, config::OptionalMode::kIntraProcess),
             nullptr);
 }
 

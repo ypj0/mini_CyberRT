@@ -9,7 +9,7 @@ namespace config {
 /**
  * @brief CMW 对齐的传输模式枚举。
  *
- * 当前项目实现 IntraProcess；RTPS/SHM 接口位置保留，供后续接入真实后端。
+ * 当前项目实现 IntraProcess、SHM 和 RTPS；HYBRID 仅保留模式定义。
  */
 enum class OptionalMode {
   kRtps = 0,
@@ -19,7 +19,7 @@ enum class OptionalMode {
 };
 
 struct TransportConf {
-  OptionalMode mode = OptionalMode::kIntraProcess;
+  OptionalMode mode = OptionalMode::kRtps;
 };
 
 }  // namespace config

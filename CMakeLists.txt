@@ -11,6 +11,7 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 include(CTest)
 find_package(Threads REQUIRED)
 find_package(Protobuf REQUIRED)
+find_package(fastrtps REQUIRED)
 
 # 让生成头文件保留 proto 相对目录，例如 proto/proto_desc.proto 生成
 # proto/proto_desc.pb.h。这样源码中的 include 与安装后的目录结构一致。
@@ -139,13 +140,35 @@ target_include_directories(mini_cybert_blocker INTERFACE
 )
 target_compile_features(mini_cybert_blocker INTERFACE cxx_std_20)
 
-# CMW 风格传输接口和进程内发布订阅后端。
+# Fast DDS RTPS 后端：Participant、ReaderListener 和 Dispatcher。
+add_library(mini_cybert_rtps STATIC
+  transport/rtps/participant.cpp
+  transport/rtps/reader_listener.cpp
+  transport/dispatcher/rtps_dispatcher.cpp
+)
+target_include_directories(mini_cybert_rtps PUBLIC
+  "${CMAKE_CURRENT_SOURCE_DIR}"
+)
+target_compile_features(mini_cybert_rtps PUBLIC cxx_std_20)
+target_link_libraries(mini_cybert_rtps PUBLIC
+  fastrtps
+  mini_cybert_message
+)
+target_compile_options(mini_cybert_rtps PRIVATE
+  -Wall
+  -Wextra
+  -Wpedantic
+  -Werror
+)
+
+# CMW 风格传输接口和进程内/共享内存/RTPS 发布订阅后端。
 add_library(mini_cybert_transport INTERFACE)
 target_include_directories(mini_cybert_transport INTERFACE
   "${CMAKE_CURRENT_SOURCE_DIR}"
 )
 target_compile_features(mini_cybert_transport INTERFACE cxx_std_20)
 target_link_libraries(mini_cybert_transport INTERFACE
+  mini_cybert_rtps
   mini_cybert_common_runtime
   mini_cybert_message
   Threads::Threads
@@ -262,6 +285,7 @@ set(MINI_CYBERT_TEST_SOURCES
   tests/object_pool_test.cpp
   tests/protobuf_factory_test.cpp
   tests/raw_message_test.cpp
+  tests/rtps_transport_test.cpp
   tests/scheduler_test.cpp
   tests/signal_test.cpp
   tests/shm_transport_test.cpp
@@ -367,6 +391,9 @@ if(MINI_CYBERT_AVAILABLE_TESTS)
       target_link_libraries(${test_target} PRIVATE mini_cybert_transport)
     endif()
     if(test_target STREQUAL "shm_transport_test")
+      target_link_libraries(${test_target} PRIVATE mini_cybert_transport)
+    endif()
+    if(test_target STREQUAL "rtps_transport_test")
       target_link_libraries(${test_target} PRIVATE mini_cybert_transport)
     endif()
     if(test_target STREQUAL "common_infrastructure_test")

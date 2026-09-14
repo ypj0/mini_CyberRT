@@ -49,7 +49,7 @@ Channel 名称和 Channel ID
 ```
 
 Channel ID 来自 `GlobalData::RegisterChannel()`，所以不同 Node 只要使用同一个
-Channel 名称，就会得到同一个 Channel ID，进程内 Transport 可以据此找到彼此。
+Channel 名称，就会得到同一个 Channel ID，Transport 可以据此找到彼此。
 
 同一个 Node 中，相同 Channel 只允许创建一个 Subscriber。CMW 这样做是为了避免
 一个 Node 内部出现两个含义相同的订阅对象，把消息重复保存到同一份业务通道。
@@ -74,8 +74,14 @@ Publisher 管理发送端的生命周期：
 - 传入业务消息，内部创建 `shared_ptr`。
 - 直接传入 `shared_ptr`，避免复制大对象。
 
-当前的进程内 Transmitter 会把消息交给同一 Channel、同一消息类型的全部
-Receiver，并附带发送者 ID 和递增序号。
+与 CMW 对齐，Node 创建的 Publisher/Subscriber 默认使用 Fast DDS RTPS。
+Transmitter 会把消息交给同一 Channel、同一消息类型的全部匹配 Receiver，并附带
+发送者 ID 和递增序号。
+
+RTPS 和共享内存后端需要把消息转换为字节，因此 `MessageT` 必须满足
+`message_traits` 的序列化接口，例如 Protobuf 生成类或 `RawMessage`。
+`OptionalMode::kIntraProcess` 直接传递 `shared_ptr`，可以发送普通 C++ 类型；
+当前通用 Node 测试使用 `RawMessage`，覆盖默认 RTPS 路径。
 
 Publisher 初始化失败、已经关闭或传输后端拒绝发送时，`Publish` 返回 false。
 
@@ -177,14 +183,15 @@ CreateNode
 → CreatePublisher<MessageT>
 → CreateSubscriber<MessageT>
 → Publisher::Publish
-→ InProcessTransmitter
-→ InProcessBus
-→ InProcessReceiver
+→ RtpsTransmitter + Fast DDS Participant
+→ Fast DDS RTPSWriter
+→ Fast DDS RTPSReader + RtpsDispatcher
 → Subscriber::Enqueue
 → Blocker 历史 + 用户回调
 ```
 
-这条链路不依赖 Fast DDS、共享内存或完整 CyberRT 服务框架。
+显式选择 `kIntraProcess` 时，链路可替换为进程内 Bus；选择 `kShm` 时通过 POSIX
+共享内存传输。上层 Node/Publisher/Subscriber 接口不变。
 
 ## 测试覆盖
 

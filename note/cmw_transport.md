@@ -3,8 +3,8 @@
 Transport 位于 Publisher/Subscriber 和一个具体传输后端之间。
 
 CMW 的实现同时包含 Fast DDS 和共享内存，并且与自定义序列化、拓扑发现和主动
-通知深度关联。当前项目保留 CMW 的端点接口，实现了进程内和 POSIX 共享内存
-两个后端。Fast DDS 需要额外的外部依赖，因此尚未移植。
+通知深度关联。当前项目保留 CMW 的端点接口，实现了进程内、POSIX 共享内存和
+Fast DDS RTPS 三个后端。Fast DDS 使用系统开发库 2.11.2。
 
 ## 接口结构
 
@@ -98,9 +98,9 @@ Subscriber<string>("topic")
 
 - `kIntraProcess`：同一进程中的直接对象传递。
 - `kShm`：同一主机不同进程之间的 POSIX 共享内存传输。
+- `kRtps`：Fast DDS 2.x 的跨进程/跨主机 RTPS 传输。
 
-请求 RTPS 或 HYBRID 时返回 nullptr，而不是悄悄降级成其他模式，避免业务误以为
-网络传输已经工作。
+HYBRID 尚未实现，请求时返回 nullptr，而不是悄悄降级成其他模式。
 
 后续接入真实后端不会改变 Publisher 和 Subscriber 使用的模板接口，只需要在
 Transport 工厂中增加对应实现。
@@ -116,6 +116,113 @@ Transport 工厂中增加对应实现。
 
 业务消息直接以 `shared_ptr<MessageT>` 传递，因此接收者和发送者共享同一个
 对象。
+
+## Fast DDS RTPS 后端
+
+RTPS 后端按照 CMW 和 Feishu 文档的结构实现：
+
+```text
+Transport 单例
+└── 一个进程共享的 RTPSParticipant
+
+RtpsTransmitter<MessageT>
+├── RTPSWriter
+└── WriterHistory
+
+RtpsDispatcher 单例
+├── channel_id + message_type → RTPSReader
+├── ReaderHistory
+└── RtpsReaderListener
+```
+
+同一进程中的所有 RTPS Writer 和 Reader 复用一个 Participant。相同 Channel 和
+消息类型只创建一份 RTPS Reader，之后由 RtpsDispatcher 分发给多个 Receiver。
+
+### 发送流程
+
+```text
+Publisher 调用 Transmit
+→ message::SerializeToHC 生成传输字节
+→ 创建 ALIVE CacheChange_t
+→ HC 字节写入 serializedPayload
+→ sender_id 写入 related_sample_identity 的 GUID 前缀
+→ seq_num 写入 related_sample_identity 的 sequence_number
+→ WriterHistory::add_change
+→ Fast DDS 发送 RTPS DATA
+```
+
+业务消息不直接作为 DDS IDL 类型注册，而是作为统一字节载荷放进低层
+CacheChange。对应的 topicDataType 使用项目 message_traits 解析出的消息类型
+名称，使不同消息类型在 DDS 发现阶段保持隔离。
+
+### 接收流程
+
+```text
+Fast DDS 收到 CacheChange
+→ RtpsReaderListener::onNewCacheChangeAdded
+→ 复制 serializedPayload
+→ 从 WriteParams 恢复 sender_id 和 seq_num
+→ 从 ReaderHistory 删除已处理 change
+→ RtpsDispatcher 按 Channel + 消息类型查找 Receiver
+→ message::ParseFromHC 恢复 MessageT
+→ Receiver::OnNewMessage
+→ Subscriber 回调 / Blocker
+```
+
+ReaderListener 在回调前复制 payload，在回调后从 ReaderHistory 删除 change，
+避免历史缓存持续增长。
+
+### 为什么使用 CacheChange 和 WriteParams
+
+Fast DDS 的低层 RTPS API 用 `CacheChange_t` 表示一条待发送或已接收数据。
+
+`serializedPayload` 保存业务 HC 字节；`WriteParams` 保存 RTPS 附加信息。CMW 把
+发送者 ID 和业务序号写入 `related_sample_identity`，接收端从同一位置恢复，
+不修改业务 Message 类型。
+
+### 一个 Participant 和多个 Dispatcher Reader
+
+一个 RTPSParticipant 可以创建多个 RTPSWriter 和 RTPSReader。
+
+因此 Transport 只需要维护进程级 Participant，不同 Channel 创建自己的
+Writer/Reader；RtpsDispatcher 让同一进程中的多个 Receiver 共享底层 Reader，
+减少重复的 DDS 端点。
+
+### QoS 映射
+
+当前把项目 QoS 映射到 Fast DDS：
+
+- Reliable / Best Effort → `m_reliability`
+- Volatile / Transient Local → `m_durability`
+- Keep Last / Keep All 和 depth → `TopicAttributes::historyQos`
+- Writer/Reader endpoint reliability 和 durability
+
+Writer 和 Reader 必须使用相互兼容的 reliability 和 durability，否则 Fast DDS
+不会匹配端点。
+
+### 资源清理
+
+关闭 RTPS 端点时按以下顺序处理：
+
+```text
+Receiver Disable → 移除 Dispatcher listener
+Transmitter Disable → RTPSDomain::removeRTPSWriter → 释放 WriterHistory
+Dispatcher Shutdown → removeRTPSReader → 释放 ReaderHistory/Listener
+Transport Shutdown → removeRTPSParticipant
+```
+
+先删除 RTPS 实体，再释放其 History 和 Participant 引用，避免 Fast DDS 仍持有
+失效指针。
+
+### RTPS 测试
+
+`tests/rtps_transport_test.cpp` 包含：
+
+- 同进程 RawMessage 发送和接收
+- HC payload 正确恢复
+- WriteParams 中 sender_id 和 seq_num 正确恢复
+- fork 后父子进程分别创建 RTPS 端点的跨进程通信
+- Fast DDS 发现完成后自动匹配和发送
 
 ## 共享内存后端
 
@@ -221,3 +328,5 @@ timestamp_ns 字段已保留，具体后端可以在需要时填写。
 - Receiver 没有 Disable 时释放不会泄漏弱引用
 
 `tests/shm_transport_test.cpp` 覆盖跨进程共享内存发布、反序列化和消息尺寸限制。
+
+`tests/rtps_transport_test.cpp` 覆盖同进程和跨进程 RTPS 发布订阅。
