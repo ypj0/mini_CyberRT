@@ -87,6 +87,29 @@ class NodeManager final : public Manager {
     }
   }
 
+  /**
+   * @brief 应用远端 ChangeMsg，不再次广播。
+   *
+   * 返回 true 表示本地表实际发生变化并应通知本地监听者。
+   */
+  bool ApplyRemote(const config::RoleAttributes& attr,
+                   const config::RoleType role,
+                   const config::OperateType operation) {
+    if (role != config::ROLE_NODE || attr.node_name.empty() ||
+        attr.node_id == 0) {
+      return false;
+    }
+
+    std::lock_guard<std::mutex> lock(mutex_);
+    if (operation == config::OPT_JOIN) {
+      return nodes_.emplace(attr.node_id, attr).second;
+    }
+    if (operation == config::OPT_LEAVE) {
+      return nodes_.erase(attr.node_id) != 0;
+    }
+    return false;
+  }
+
   void Reset() {
     std::lock_guard<std::mutex> lock(mutex_);
     nodes_.clear();

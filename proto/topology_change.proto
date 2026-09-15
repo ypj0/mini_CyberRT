@@ -1,0 +1,35 @@
+syntax = "proto3";
+
+package cyber.message.proto;
+
+// CMW 拓扑发现通过 Fast DDS 广播的跨进程消息。
+// 使用 Protobuf 是为了适配本项目的统一序列化方案，替代 CMW 的自定义 DataStream。
+message TopologyQosProto {
+  uint32 history = 1;
+  uint32 depth = 2;
+  uint32 mps = 3;
+  uint32 msg_size = 4;
+  uint32 reliability = 5;
+  uint32 durability = 6;
+}
+
+message TopologyRoleProto {
+  string host_name = 1;
+  string host_ip = 2;
+  int32 process_id = 3;
+  string channel_name = 4;
+  uint64 channel_id = 5;
+  TopologyQosProto qos_profile = 6;
+  uint64 id = 7;
+  string node_name = 8;
+  uint64 node_id = 9;
+  string message_type = 10;
+}
+
+message TopologyChangeProto {
+  uint64 timestamp = 1;
+  uint32 change_type = 2;
+  uint32 operate_type = 3;
+  uint32 role_type = 4;
+  TopologyRoleProto role_attr = 5;
+}

@@ -87,6 +87,11 @@ protobuf_generate_cpp(
   MINI_CYBERT_PROTO_DESC_HEADERS
   proto/proto_desc.proto
 )
+protobuf_generate_cpp(
+  MINI_CYBERT_TOPOLOGY_PROTO_SOURCES
+  MINI_CYBERT_TOPOLOGY_PROTO_HEADERS
+  proto/topology_change.proto
+)
 
 add_library(mini_cybert_message STATIC
   message/protobuf_factory.cpp
@@ -174,14 +179,27 @@ target_link_libraries(mini_cybert_transport INTERFACE
   Threads::Threads
 )
 
-# CMW 风格本地拓扑注册和变更监听。
-add_library(mini_cybert_discovery INTERFACE)
-target_include_directories(mini_cybert_discovery INTERFACE
-  "${CMAKE_CURRENT_SOURCE_DIR}"
+# CMW 风格拓扑注册、RTPS ChangeMsg 广播和变更监听。
+add_library(mini_cybert_discovery STATIC
+  discovery/topology_bridge.cpp
+  ${MINI_CYBERT_TOPOLOGY_PROTO_SOURCES}
+  ${MINI_CYBERT_TOPOLOGY_PROTO_HEADERS}
 )
-target_compile_features(mini_cybert_discovery INTERFACE cxx_std_20)
-target_link_libraries(mini_cybert_discovery INTERFACE
+target_include_directories(mini_cybert_discovery PUBLIC
+  "${CMAKE_CURRENT_SOURCE_DIR}"
+  "${CMAKE_CURRENT_BINARY_DIR}"
+)
+target_compile_features(mini_cybert_discovery PUBLIC cxx_std_20)
+target_link_libraries(mini_cybert_discovery PUBLIC
   mini_cybert_common_runtime
+  mini_cybert_transport
+  protobuf::libprotobuf
+)
+target_compile_options(mini_cybert_discovery PRIVATE
+  -Wall
+  -Wextra
+  -Wpedantic
+  -Werror
 )
 
 # CMW 风格 Node、Publisher、Subscriber 和初始化入口。
@@ -293,6 +311,7 @@ set(MINI_CYBERT_TEST_SOURCES
   tests/thread_pool_test.cpp
   tests/time_test.cpp
   tests/topology_test.cpp
+  tests/topology_remote_test.cpp
   tests/unbounded_queue_test.cpp
   tests/wait_strategy_test.cpp
 )
@@ -403,6 +422,9 @@ if(MINI_CYBERT_AVAILABLE_TESTS)
       target_link_libraries(${test_target} PRIVATE mini_cybert_node)
     endif()
     if(test_target STREQUAL "topology_test")
+      target_link_libraries(${test_target} PRIVATE mini_cybert_node)
+    endif()
+    if(test_target STREQUAL "topology_remote_test")
       target_link_libraries(${test_target} PRIVATE mini_cybert_node)
     endif()
     if(test_target MATCHES

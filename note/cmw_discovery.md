@@ -2,7 +2,7 @@
 
 拓扑发现维护的是“当前有哪些 Node、Publisher、Subscriber，以及它们通过哪些 Channel 连接”，不是 Service RPC 注册中心。
 
-CMW 通过 Fast DDS 广播 ChangeMsg，让多个进程维护一致的拓扑。当前项目先实现进程内版本，保留相同的查询和监听接口，不引入 DDS Participant。
+CMW 通过 Fast DDS 广播 ChangeMsg，让多个进程维护一致的拓扑。当前项目保留相同的查询和监听接口，并用 RTPS + Protobuf 补齐跨进程广播。
 
 实现位于：
 
@@ -12,6 +12,8 @@ CMW 通过 Fast DDS 广播 ChangeMsg，让多个进程维护一致的拓扑。�
 - `discovery/specific_manager/node_manager.h`
 - `discovery/specific_manager/channel_manager.h`
 - `discovery/topology_manager.h`
+- `discovery/topology_bridge.h`
+- `proto/topology_change.proto`
 
 ## 拓扑里的角色
 
@@ -102,6 +104,40 @@ TopologyManager 是拓扑单例，同时持有 NodeManager 和 ChannelManager。
 
 NodeManager 和 ChannelManager 共享同一个 ChangeBus。因此无论变化来自 Node 还是 Channel，全局监听者都能收到。
 
+## 跨进程广播
+
+TopologyManager 创建 `TopologyBridge`，通过 Transport 的 RTPS 后端发布和接收
+`TopologyChangeProto`。
+
+本地 Join/Leave 的顺序是：
+
+```text
+NodeManager/ChannelManager 更新本地表
+→ ChangeBus 通知本地全局监听者
+→ TopologyBridge 把 ChangeMsg 转成 Protobuf
+→ RtpsTransmitter 发送到固定拓扑 Channel
+→ 其他进程 RtpsReceiver 收到
+→ 转回 ChangeMsg
+→ NodeManager/ChannelManager ApplyRemote
+→ 通知该进程的拓扑监听者
+```
+
+远端应用使用 `ApplyRemote`，只修改表，不再次调用 Broadcast，避免消息在进程间
+来回反射。
+
+Bridge 还会检查 RoleAttributes 中的 process_id。Fast DDS 可能把本地 Writer
+的消息投递给同进程 Reader，如果 process_id 等于当前进程，就直接忽略。
+
+拓扑广播使用：
+
+- Protobuf 序列化
+- Reliable
+- Transient Local
+- 最近 128 条 ChangeMsg 历史
+
+Transient Local 使稍后启动的进程仍能收到最近拓扑变化。Protobuf 是当前项目的
+统一序列化方案，替代 CMW 的自定义 DataStream。
+
 ## 变更通知为什么在锁外执行
 
 Join 或 Leave 完成数据表修改后，才复制并执行监听回调。
@@ -137,29 +173,24 @@ Node 的批量 Observe、ClearData，以及 Publisher/Subscriber 的关闭流程
 
 当前进程内 Transport 不需要根据拓扑关系建立连接：所有同 Channel、同类型 Receiver 都在 InProcessBus 中。拓扑仍然用于查询、状态变化和后续跨进程后端启用连接。
 
-## 与 CMW Fast DDS 拓扑的区别
+## 与 CMW Fast DDS 拓扑的关系
 
-CMW 使用 Fast DDS 的 Participant、RTPS Writer 和 Reader 广播 ChangeMsg，因此不同进程能够互相发现。
+CMW 用 Fast DDS 的 Participant、RTPS Writer/Reader 广播自定义 DataStream。
+当前实现完成相同的跨进程发现流程，差异是：
 
-当前实现只有进程内 ChangeBus：
-
-- Join/Leave 在同一个进程内立即可见。
-- 监听回调同步触发。
-- 不进行跨进程广播。
-- 不创建 DDS Participant。
-- 不包含大段有向图序列化协议。
-
-公开查询关系保持一致，后续接入跨进程发现时只需在 ChangeBus/Broadcast 层增加远端 ChangeMsg 的发送和接收。
+- 使用项目统一的 Protobuf。
+- 远端表更新通过 ApplyRemote，不重复广播。
+- 以 ChannelManager 的两级哈希表保存 Writer/Reader。
+- 没有复制 CMW 的大段有向图序列化协议。
 
 ## 当前边界
 
 当前没有：
 
-- Service Manager
 - Server/Client 发现
-- Participant 发现
-- 跨主机拓扑同步
-- Fast DDS 网络广播
+- Service RPC 管理器
+- 以 Participant Discovery 租约自动清理异常退出的进程
+- 完整 Graph 序列化
 
 这些不属于 CMW 当前已经完成的发布订阅主链，因此没有引入。
 
@@ -175,3 +206,5 @@ CMW 使用 Fast DDS 的 Participant、RTPS Writer 和 Reader 广播 ChangeMsg，
 - 上下游关系计算
 - Node 创建 Publisher/Subscriber 后真实连接查询
 - Subscriber/Publisher 关闭后的拓扑清理
+- 父子进程之间 Fast DDS Join/Leave 广播
+- 远端拓扑表增加和移除 Writer

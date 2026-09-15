@@ -4,6 +4,7 @@
 
 #include "common/global_data.h"
 #include "common/log.h"
+#include "discovery/topology_manager.h"
 #include "state.h"
 #include "transport/transport.h"
 
@@ -29,6 +30,10 @@ void Clear() {
     return;
   }
   SetState(STATE_SHUTTING_DOWN);
+  if (auto* topology = discovery::TopologyManager::Instance(false);
+      topology != nullptr) {
+    topology->Shutdown();
+  }
   transport::Transport::Instance()->Shutdown();
   SetState(STATE_SHUTDOWN);
 }

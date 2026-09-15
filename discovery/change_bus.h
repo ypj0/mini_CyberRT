@@ -45,6 +45,24 @@ class ChangeBus {
   }
 
   void Notify(const config::ChangeMsg& message) const {
+    NotifyLocal(message);
+
+    ChangeFunc publisher;
+    {
+      std::lock_guard<std::mutex> lock(mutex_);
+      publisher = remote_publisher_;
+    }
+    if (publisher) {
+      publisher(message);
+    }
+  }
+
+  /**
+   * @brief 只通知本进程监听者，不再次广播到 RTPS。
+   *
+   * 远端消息已经由网络到达，再广播回去会形成 ChangeMsg 风暴。
+   */
+  void NotifyLocal(const config::ChangeMsg& message) const {
     std::vector<ChangeFunc> callbacks;
     {
       std::lock_guard<std::mutex> lock(mutex_);
@@ -59,15 +77,22 @@ class ChangeBus {
     }
   }
 
+  void SetRemotePublisher(ChangeFunc publisher) {
+    std::lock_guard<std::mutex> lock(mutex_);
+    remote_publisher_ = std::move(publisher);
+  }
+
   void Clear() {
     std::lock_guard<std::mutex> lock(mutex_);
     listeners_.clear();
+    remote_publisher_ = {};
   }
 
  private:
   mutable std::mutex mutex_;
   Connection next_id_ = 1;
   std::unordered_map<Connection, ChangeFunc> listeners_;
+  ChangeFunc remote_publisher_;
 };
 
 }  // namespace discovery

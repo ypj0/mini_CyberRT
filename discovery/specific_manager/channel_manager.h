@@ -230,6 +230,41 @@ class ChannelManager final : public Manager {
     channels_.clear();
   }
 
+  /**
+   * @brief 应用来自其他进程 Writer/Reader 的 Join/Leave。
+   */
+  bool ApplyRemote(const config::RoleAttributes& attr,
+                   const config::RoleType role,
+                   const config::OperateType operation) {
+    if (role != config::ROLE_WRITER &&
+        role != config::ROLE_READER) {
+      return false;
+    }
+    if (attr.channel_id == 0 || attr.id == 0) {
+      return false;
+    }
+
+    std::lock_guard<std::mutex> lock(mutex_);
+    if (operation == config::OPT_JOIN) {
+      ChannelEntry& entry = channels_[attr.channel_id];
+      entry.channel_name = attr.channel_name;
+      auto& roles =
+          role == config::ROLE_WRITER ? entry.writers : entry.readers;
+      return roles.emplace(attr.id, attr).second;
+    }
+    if (operation == config::OPT_LEAVE) {
+      auto channel = channels_.find(attr.channel_id);
+      if (channel == channels_.end()) {
+        return false;
+      }
+      auto& roles = role == config::ROLE_WRITER
+                        ? channel->second.writers
+                        : channel->second.readers;
+      return roles.erase(attr.id) != 0;
+    }
+    return false;
+  }
+
  private:
   struct ChannelEntry {
     std::string channel_name;
