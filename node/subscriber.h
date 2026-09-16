@@ -7,6 +7,7 @@
 #include <atomic>
 #include <chrono>
 #include <cstdint>
+#include <exception>
 #include <functional>
 #include <memory>
 #include <mutex>
@@ -15,8 +16,13 @@
 #include <vector>
 
 #include "blocker/blocker.h"
+#include "common/log.h"
+#include "data/data_dispatcher.h"
+#include "data/data_visitor.h"
 #include "discovery/topology_manager.h"
 #include "node/subscriber_base.h"
+#include "scheduler/data_processor.h"
+#include "scheduler/runtime.h"
 #include "transport/receiver/receiver.h"
 #include "transport/transport.h"
 
@@ -29,24 +35,25 @@ using CallbackFunc =
 inline constexpr std::uint32_t kDefaultPendingQueueSize = 1;
 
 /**
- * @brief CMW 风格订阅端。
+ * @brief CMW 风格订阅端，并接入项目改进后的 C++20 协程调度路径。
  *
- * 当前接收路径直接执行：
+ * 接收线程只执行 DataDispatcher 写缓存：
  *
  * Transport Receiver
- * → Subscriber::Enqueue
- * → Blocker 保存最近消息
- * → 用户回调
+ * → DataDispatcher
+ * → CacheBuffer / DataNotifier
+ * → DataProcessor 协程恢复
+ * → Blocker、Subscriber 回调
  *
- * CMW 原版还会用 DataVisitor/Coroutine 调度回调。当前项目优先保留订阅端的
- * 外部功能和生命周期接口，后续需要实时线程调度时可以在 Receiver 回调中改为
- * DataDispatcher + DataProcessor。
+ * 因此 RTPS/SHM 的接收线程不会直接被耗时业务回调占用，与 CMW 原版使用
+ * DataVisitor + Scheduler 的架构边界一致。
  */
 template <typename MessageT>
 class Subscriber final : public SubscriberBase {
  public:
   using BlockerPtr = std::unique_ptr<blocker::Blocker<MessageT>>;
   using ReceiverPtr = std::shared_ptr<transport::Receiver<MessageT>>;
+  using VisitorPtr = std::shared_ptr<data::DataVisitor<MessageT>>;
 
   explicit Subscriber(
       config::RoleAttributes role_attr,
@@ -64,8 +71,6 @@ class Subscriber final : public SubscriberBase {
   ~Subscriber() override { Shutdown(); }
 
   bool Init() override {
-    ReceiverPtr receiver;
-    std::shared_ptr<discovery::ChannelManager> channel_manager;
     {
       std::lock_guard<std::mutex> lock(lifecycle_mutex_);
       if (initialized_.load(std::memory_order_acquire)) {
@@ -75,78 +80,117 @@ class Subscriber final : public SubscriberBase {
         return false;
       }
       initializing_ = true;
-
-      receiver =
-          transport::Transport::Instance()->CreateReceiver<MessageT>(
-              role_attr_,
-              [this](const std::shared_ptr<MessageT>& message,
-                     const transport::MessageInfo&,
-                     const config::RoleAttributes&) {
-                Enqueue(message);
-              });
-      if (receiver == nullptr) {
-        initializing_ = false;
-        return false;
-      }
-      channel_manager =
-          discovery::TopologyManager::Instance()->channel_manager();
     }
 
-    if (!channel_manager->Join(role_attr_, config::ROLE_READER)) {
+    VisitorPtr visitor;
+    scheduler::TaskHandle task;
+    ReceiverPtr receiver;
+    std::shared_ptr<discovery::ChannelManager> channel_manager;
+
+    auto Fail = [this] {
       std::lock_guard<std::mutex> lock(lifecycle_mutex_);
       initializing_ = false;
       return false;
-    }
-    receiver->Enable();
+    };
 
-    {
-      std::lock_guard<std::mutex> lock(lifecycle_mutex_);
-      receiver_ = std::move(receiver);
-      channel_manager_ = std::move(channel_manager);
-      initializing_ = false;
-      initialized_.store(true, std::memory_order_release);
+    try {
+      visitor = std::make_shared<data::DataVisitor<MessageT>>(
+          role_attr_.channel_id, pending_queue_size_);
+
+      const std::string task_name =
+          role_attr_.node_name + "_" + role_attr_.channel_name +
+          "_" + std::to_string(role_attr_.id);
+      task = scheduler::CoroutineRuntime::Instance()
+                 ->scheduler()
+                 .CreateTask(
+                     task_name,
+                     [this, visitor](
+                         std::shared_ptr<coroutine::TaskContext>
+                             context) {
+                       return scheduler::RunDataProcessor<MessageT>(
+                           visitor, std::move(context),
+                           [this](const std::shared_ptr<MessageT>& message) {
+                             HandleMessage(message);
+                           });
+                     });
+      if (!task.Valid()) {
+        return Fail();
+      }
+
+      const std::uint64_t channel_id = role_attr_.channel_id;
+      receiver =
+          transport::Transport::Instance()->CreateReceiver<MessageT>(
+              role_attr_,
+              [channel_id](
+                  const std::shared_ptr<MessageT>& message,
+                  const transport::MessageInfo&,
+                  const config::RoleAttributes&) {
+                (void)data::DataDispatcher<MessageT>::Instance()
+                    ->Dispatch(channel_id, message);
+              });
+      if (receiver == nullptr) {
+        StopTask(task);
+        return Fail();
+      }
+
+      channel_manager =
+          discovery::TopologyManager::Instance()->channel_manager();
+      if (!channel_manager->Join(role_attr_, config::ROLE_READER)) {
+        StopTask(task);
+        return Fail();
+      }
+
+      receiver->Enable();
+      {
+        std::lock_guard<std::mutex> lock(lifecycle_mutex_);
+        visitor_ = std::move(visitor);
+        task_ = task;
+        receiver_ = std::move(receiver);
+        channel_manager_ = std::move(channel_manager);
+        initialized_.store(true, std::memory_order_release);
+        initializing_ = false;
+      }
+      return true;
+    } catch (...) {
+      StopTask(task);
+      return Fail();
     }
-    return true;
   }
 
   void Shutdown() override {
     ReceiverPtr receiver;
+    VisitorPtr visitor;
+    scheduler::TaskHandle task;
     std::shared_ptr<discovery::ChannelManager> channel_manager;
+
     {
       std::lock_guard<std::mutex> lock(lifecycle_mutex_);
       if (!initialized_.exchange(false, std::memory_order_acq_rel)) {
         return;
       }
       receiver = std::move(receiver_);
+      visitor = std::move(visitor_);
+      task = task_;
+      task_ = {};
       channel_manager = std::move(channel_manager_);
     }
+
+    // 先停止接收新消息，再停止协程，最后移除拓扑。
     if (receiver != nullptr) {
       receiver->Disable();
     }
+    StopTask(task);
+    visitor.reset();
     if (channel_manager != nullptr) {
       channel_manager->Leave(role_attr_, config::ROLE_READER);
     }
   }
 
+  /**
+   * @brief 手动注入消息时仍保持与接收线程相同的处理语义。
+   */
   void Enqueue(const std::shared_ptr<MessageT>& message) {
-    if (message == nullptr) {
-      return;
-    }
-
-    const auto now = std::chrono::steady_clock::now()
-                         .time_since_epoch()
-                         .count();
-    const std::int64_t previous =
-        latest_receive_ns_.exchange(now, std::memory_order_acq_rel);
-    if (previous != 0) {
-      receive_interval_ns_.store(now - previous,
-                                 std::memory_order_release);
-    }
-
-    blocker_->Publish(message);
-    if (callback_) {
-      callback_(message);
-    }
+    HandleMessage(message);
   }
 
   void Observe() override { blocker_->Observe(); }
@@ -177,6 +221,7 @@ class Subscriber final : public SubscriberBase {
     }
     manager->GetWritersOfChannel(role_attr_.channel_name, publishers);
   }
+
   std::uint32_t PendingQueueSize() const override {
     return pending_queue_size_;
   }
@@ -219,6 +264,44 @@ class Subscriber final : public SubscriberBase {
   }
 
  private:
+  static void StopTask(scheduler::TaskHandle& task) {
+    if (!task.Valid()) {
+      return;
+    }
+    task.RequestStop();
+    if (!task.WaitFor(std::chrono::seconds(3))) {
+      task.Cancel();
+      (void)task.WaitFor(std::chrono::seconds(1));
+    }
+  }
+
+  void HandleMessage(const std::shared_ptr<MessageT>& message) {
+    if (message == nullptr) {
+      return;
+    }
+
+    const auto now = std::chrono::steady_clock::now()
+                         .time_since_epoch()
+                         .count();
+    const std::int64_t previous =
+        latest_receive_ns_.exchange(now, std::memory_order_acq_rel);
+    if (previous != 0) {
+      receive_interval_ns_.store(now - previous,
+                                 std::memory_order_release);
+    }
+
+    blocker_->Publish(message);
+    if (callback_) {
+      try {
+        callback_(message);
+      } catch (const std::exception& error) {
+        AWARN << "Subscriber callback threw exception: " << error.what();
+      } catch (...) {
+        AWARN << "Subscriber callback threw unknown exception";
+      }
+    }
+  }
+
   std::shared_ptr<discovery::ChannelManager>
   ChannelManagerSnapshot() const {
     std::lock_guard<std::mutex> lock(lifecycle_mutex_);
@@ -230,6 +313,8 @@ class Subscriber final : public SubscriberBase {
   CallbackFunc<MessageT> callback_;
   std::uint32_t pending_queue_size_;
   ReceiverPtr receiver_;
+  VisitorPtr visitor_;
+  scheduler::TaskHandle task_;
   std::shared_ptr<discovery::ChannelManager> channel_manager_;
   BlockerPtr blocker_;
   std::atomic<std::int64_t> latest_receive_ns_{0};

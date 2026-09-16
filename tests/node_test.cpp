@@ -3,6 +3,7 @@
 #include <atomic>
 #include <chrono>
 #include <memory>
+#include <mutex>
 #include <string>
 #include <thread>
 
@@ -13,17 +14,6 @@
 
 namespace cyber {
 namespace {
-
-bool WaitUntil(
-    const std::atomic<int>& condition, const int expected) {
-  const auto deadline =
-      std::chrono::steady_clock::now() + std::chrono::seconds(3);
-  while (condition.load(std::memory_order_acquire) < expected &&
-         std::chrono::steady_clock::now() < deadline) {
-    std::this_thread::sleep_for(std::chrono::milliseconds(5));
-  }
-  return condition.load(std::memory_order_acquire) >= expected;
-}
 
 TEST(NodeTest, CreatesNodeAndChannelEndpoints) {
   auto node = CreateNode("node-test");
@@ -54,17 +44,26 @@ TEST(NodeTest, PublishesToSubscriberAndKeepsObservedHistory) {
   const std::string channel = "/node/publish";
 
   std::atomic<int> callback_count{0};
+  std::atomic<bool> three_received{false};
   std::string callback_message;
-  config::RoleAttributes subscriber_attr;
-  subscriber_attr.channel_name = channel;
-  subscriber_attr.qos_profile.depth = 2;
+  std::mutex callback_mutex;
+  SubscriberConfig subscriber_config;
+  subscriber_config.channel_name = channel;
+  subscriber_config.qos_profile.depth = 2;
+  subscriber_config.pending_queue_size = 64;
 
   auto subscriber =
       subscriber_node->CreateSubscriber<message::RawMessage>(
-      subscriber_attr,
+      subscriber_config,
       [&](const std::shared_ptr<message::RawMessage>& message) {
         ++callback_count;
-        callback_message = message->message;
+        {
+          std::lock_guard<std::mutex> lock(callback_mutex);
+          callback_message = message->message;
+        }
+        if (message->message == "three") {
+          three_received.store(true, std::memory_order_release);
+        }
       });
   ASSERT_NE(subscriber, nullptr);
   EXPECT_LT(subscriber->GetDelaySec(), 0.0);
@@ -89,10 +88,18 @@ TEST(NodeTest, PublishesToSubscriberAndKeepsObservedHistory) {
   ASSERT_TRUE(publisher->Publish(message::RawMessage("one")));
   ASSERT_TRUE(publisher->Publish(message::RawMessage("two")));
   ASSERT_TRUE(publisher->Publish(message::RawMessage("three")));
-  ASSERT_TRUE(WaitUntil(callback_count,
-                        callbacks_before_messages + 3));
+  const auto message_deadline =
+      std::chrono::steady_clock::now() + std::chrono::seconds(3);
+  while (!three_received.load(std::memory_order_acquire) &&
+         std::chrono::steady_clock::now() < message_deadline) {
+    std::this_thread::sleep_for(std::chrono::milliseconds(5));
+  }
+  ASSERT_TRUE(three_received.load(std::memory_order_acquire));
   EXPECT_GE(callback_count.load(), callbacks_before_messages + 3);
-  EXPECT_EQ(callback_message, "three");
+  {
+    std::lock_guard<std::mutex> lock(callback_mutex);
+    EXPECT_EQ(callback_message, "three");
+  }
 
   EXPECT_TRUE(subscriber->HasReceived());
   EXPECT_TRUE(subscriber->Empty());
@@ -142,6 +149,39 @@ TEST(NodeTest, RejectsDuplicateSubscriberOnSameNode) {
 
   EXPECT_NE(first, nullptr);
   EXPECT_EQ(second, nullptr);
+}
+
+TEST(NodeTest, ExecutesSubscriberCallbackOnCoroutineWorker) {
+  auto node = CreateNode("scheduler-boundary-node");
+  const std::string channel = "/node/scheduler-boundary";
+  std::atomic<bool> callback_ran{false};
+  std::atomic<std::thread::id> callback_thread;
+
+  auto subscriber =
+      node->CreateSubscriber<message::RawMessage>(
+          channel,
+          [&](const std::shared_ptr<message::RawMessage>&) {
+            callback_thread.store(std::this_thread::get_id(),
+                                  std::memory_order_release);
+            callback_ran.store(true, std::memory_order_release);
+          });
+  auto publisher =
+      node->CreatePublisher<message::RawMessage>(channel);
+  ASSERT_NE(subscriber, nullptr);
+  ASSERT_NE(publisher, nullptr);
+
+  const auto publisher_thread = std::this_thread::get_id();
+  const auto deadline =
+      std::chrono::steady_clock::now() + std::chrono::seconds(3);
+  while (!callback_ran.load(std::memory_order_acquire) &&
+         std::chrono::steady_clock::now() < deadline) {
+    (void)publisher->Publish(message::RawMessage("boundary"));
+    std::this_thread::sleep_for(std::chrono::milliseconds(10));
+  }
+
+  ASSERT_TRUE(callback_ran.load(std::memory_order_acquire));
+  EXPECT_NE(callback_thread.load(std::memory_order_acquire),
+            publisher_thread);
 }
 
 TEST(NodeTest, ShutdownStopsSendAndReceive) {

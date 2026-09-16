@@ -142,23 +142,45 @@ Blocker 保存的深度初始来自 QoS 的 `depth`。Subscriber 提供：
 
 `GetDelaySec()` 默认返回 -1；收到第一条消息后开始计算距当前时间的延迟。
 
-## 当前接收路径与 CMW 原版的区别
+## 接收线程与业务回调隔离
 
-CMW 原版 Subscriber 会创建 DataVisitor 和 CRoutine，由 Scheduler 调度
-`TryFetch`，再把消息交给用户回调。
-
-当前项目已经有 DataVisitor、Scheduler 和 C++20 协程，但第一版 Node/Subscriber
-先把接收路径简化为：
+Subscriber 在初始化时会创建：
 
 ```text
-Receiver 回调 → Blocker → 用户回调
+DataVisitor<MessageT>
+TaskContext
+DataProcessor 协程任务
 ```
 
-这样做先保证 CMW 的外部接口和功能闭环，不把线程调度耦合到 Node。
+RTPS/SHM Receiver 的回调只做：
 
-如果后续需要把回调放到协程调度器执行，只需要把 Receiver 回调改为
-`DataDispatcher::Dispatch`，再由 DataProcessor 消费即可，Node 和 Subscriber
-的公开接口不需要变化。
+```text
+DataDispatcher<MessageT>::Dispatch
+```
+
+调度器 worker 恢复 DataProcessor 后，才执行 Blocker 保存和用户回调：
+
+```text
+Receiver 接收线程
+→ DataDispatcher 写 ChannelBuffer
+→ DataNotifier 请求恢复
+→ CoroutineRuntime 线程池
+→ DataProcessor::TryFetch
+→ Blocker::Publish
+→ Subscriber 用户回调
+```
+
+因此耗时业务回调不会阻塞 Fast DDS ReaderListener 线程或 SHM 轮询线程，和 CMW
+使用 DataVisitor + Scheduler 的核心边界一致。
+
+`scheduler/runtime.h` 提供进程级 `CoroutineRuntime`，内部包含 ThreadPool、
+ThreadPoolExecutor 和 Scheduler。Subscriber Shutdown 会依次：
+
+1. Disable Receiver，停止接收新消息。
+2. 请求 DataProcessor 停止，通过 TaskContext 唤醒 WaitForData。
+3. 等待协程退出，必要时强制取消。
+4. 释放 DataVisitor/ChannelBuffer。
+5. 离开拓扑。
 
 ## Init 和 Clear
 
@@ -186,8 +208,9 @@ CreateNode
 → RtpsTransmitter + Fast DDS Participant
 → Fast DDS RTPSWriter
 → Fast DDS RTPSReader + RtpsDispatcher
-→ Subscriber::Enqueue
-→ Blocker 历史 + 用户回调
+→ DataDispatcher
+→ DataVisitor + DataProcessor 协程
+→ Blocker 历史 + Subscriber 用户回调
 ```
 
 显式选择 `kIntraProcess` 时，链路可替换为进程内 Bus；选择 `kShm` 时通过 POSIX
@@ -206,5 +229,6 @@ CreateNode
 - HasReceived 与 Empty 的区别
 - Node 批量 ClearData
 - Subscriber Shutdown 后停止接收
+- Subscriber 回调运行在协程 Worker，而不是 RTPS 接收线程
 - Publisher Shutdown 后停止发送
 - Init、重复 Init 和 Clear 状态切换

@@ -128,14 +128,17 @@ target_link_libraries(mini_cybert_data INTERFACE
 )
 
 # Scheduler 只负责协程任务的生命周期和停止控制，Executor 决定实际运行线程。
-add_library(mini_cybert_scheduler INTERFACE)
-target_include_directories(mini_cybert_scheduler INTERFACE
+add_library(mini_cybert_scheduler STATIC
+  scheduler/runtime.cpp
+)
+target_include_directories(mini_cybert_scheduler PUBLIC
   "${CMAKE_CURRENT_SOURCE_DIR}"
 )
-target_compile_features(mini_cybert_scheduler INTERFACE cxx_std_20)
-target_link_libraries(mini_cybert_scheduler INTERFACE
+target_compile_features(mini_cybert_scheduler PUBLIC cxx_std_20)
+target_link_libraries(mini_cybert_scheduler PUBLIC
   mini_cybert_coroutine
   mini_cybert_data
+  Threads::Threads
 )
 
 # CMW 风格的最近消息容器，供后续 Subscriber 的观察模式使用。
@@ -214,6 +217,7 @@ target_compile_features(mini_cybert_node PUBLIC cxx_std_20)
 target_link_libraries(mini_cybert_node PUBLIC
   mini_cybert_transport
   mini_cybert_discovery
+  mini_cybert_scheduler
   mini_cybert_blocker
   mini_cybert_message
 )
