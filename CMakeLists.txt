@@ -130,6 +130,8 @@ target_link_libraries(mini_cybert_data INTERFACE
 # Scheduler 只负责协程任务的生命周期和停止控制，Executor 决定实际运行线程。
 add_library(mini_cybert_scheduler STATIC
   scheduler/runtime.cpp
+  scheduler/work_scheduler.cpp
+  task/task_manager.cpp
 )
 target_include_directories(mini_cybert_scheduler PUBLIC
   "${CMAKE_CURRENT_SOURCE_DIR}"
@@ -312,12 +314,14 @@ set(MINI_CYBERT_TEST_SOURCES
   tests/signal_test.cpp
   tests/shm_transport_test.cpp
   tests/task_context_test.cpp
+  tests/task_manager_test.cpp
   tests/thread_pool_test.cpp
   tests/time_test.cpp
   tests/topology_test.cpp
   tests/topology_remote_test.cpp
   tests/unbounded_queue_test.cpp
   tests/wait_strategy_test.cpp
+  tests/work_scheduler_test.cpp
 )
 
 if(BUILD_TESTING)
@@ -404,7 +408,8 @@ if(MINI_CYBERT_AVAILABLE_TESTS)
     if(test_target MATCHES "^(coroutine|data_wait)_test$")
       target_link_libraries(${test_target} PRIVATE mini_cybert_coroutine)
     endif()
-    if(test_target MATCHES "^(scheduler|task_context)_test$")
+    if(test_target MATCHES
+        "^(scheduler|task_context|task_manager|work_scheduler)_test$")
       target_link_libraries(${test_target} PRIVATE mini_cybert_scheduler)
     endif()
     if(test_target STREQUAL "blocker_test")
