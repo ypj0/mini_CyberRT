@@ -231,8 +231,8 @@ Transport Shutdown → removeRTPSParticipant
 ```text
 Publisher Publish
 → message::SerializeToHC
-→ 写入 POSIX 共享内存
-→ ShmReceiver 轮询 generation
+→ 写入 POSIX 共享内存环形队列
+→ 命名信号量唤醒 ShmReceiver
 → message::ParseFromHC
 → Receiver 回调
 ```
@@ -246,27 +246,40 @@ Publisher Publish
 
 ```text
 ShmHeader（64 字节）
-Payload（最大 1 MiB）
+ShmSlot[8]（每个槽的描述和消息元数据，共 8 × 64 字节）
+SlotPayload[8]（每槽最大 1 MiB）
 ```
 
 ShmHeader 保存：
 
-- generation
+- 已完整发布的消息总数 write_sequence
+- magic 和 version
+- 槽数量与单槽容量
+
+每个 ShmSlot 保存：
+
+- 当前槽最后发布的 sequence
 - sender_id
 - message_seq
+- timestamp_ns
 - payload_size
-- magic 和 version
 
-发送方在共享文件锁内完成以下顺序：
+消息正文按 sequence 对槽数量取模，循环写入 8 个槽。发送方持有排他 `flock`
+完成以下顺序：
 
-1. 写 sender、seq 和 payload 长度。
-2. 写完整 HC 字节。
-3. 最后更新 generation。
+1. 读取最新 write_sequence，计算下一条 sequence 和目标槽。
+2. 清空目标槽的 sequence 标记，写入元数据和完整 HC 字节。
+3. 更新目标槽 sequence 和全局 write_sequence。
+4. 释放文件锁，对命名信号量执行一次 `sem_post`。
 
-读取方看到 generation 改变后，在共享锁内复制 payload，再解析成 MessageT。
+读取方持有共享 `flock` 复制一条完整消息，因此不会与发送方同时访问同一块
+共享内存。多个 Receiver 可以同时持有共享锁，各自保存自己的读取序号。
 
-先写正文、最后发布 generation，避免读取者看到“序号已更新但正文还没写完”的
-半成品消息。
+读取序号落后超过 8 条时，旧消息已经被循环覆盖。ShmReceiver 会把游标跳到
+当前仍保留的最旧 sequence，继续读取；它不会返回一条被覆盖一半的数据。
+
+`flock` 由内核绑定到打开的文件描述，进程异常退出时会自动释放，不会因为某个
+发送进程持锁崩溃而永久锁死一个 Channel。
 
 ### 为什么共享内存保存的是字节而不是对象
 
@@ -276,22 +289,31 @@ ShmHeader 保存：
 共享内存只能传递普通字节，因此发送前必须序列化，接收后必须重新构造对象。
 进程内后端可以直接共享 `shared_ptr`，但共享内存后端不能这样做。
 
-### 当前共享内存策略
+### 队列与通知
 
-当前每个 Channel 只保存最新一条 HC 消息，容量最大约 1 MiB。历史深度和多条
-消息缓存由 Subscriber 的 Blocker 负责。
+共享内存段保存最近 8 条消息，每条最大 1 MiB。Receiver 首次 Enable 时把
+游标放在当前最新消息之后，所以建立订阅之前写入的数据不会回调给新的订阅者。
+需要保留更多历史消息时，由 Subscriber 的 Blocker 负责。
 
-ShmReceiver 使用一个轮询线程，每 1ms 检查 generation。它适合验证跨进程功能，
-不等价于 CMW 完整的 Block 队列、Notifier 和动态扩容实现。
+发送方写完后通过命名信号量通知 Receiver，Receiver 使用 `sem_timedwait`
+等待。正常情况下无需固定间隔轮询，收到通知后立即读取共享队列；100ms 超时
+只作为通知异常时的安全兜底。
 
 共享内存名称由 `channel_id` 和消息类型共同生成，因此同一 Channel 的不同消息
 类型不会互相解析。
+
+CMW 原版通过全局 Indicator 保存 `ReadableInfo`，由 Dispatcher 再定位 Channel
+和 Block。本项目让通知与具体 Channel 的共享段直接关联，减少了所有 Channel
+争用一张全局通知表的问题。原版会按消息大小动态创建不同数量的 Block；本项目
+固定为 8 个 1 MiB 槽，在容量上限内不需要重新创建共享段，也没有重映射窗口。
 
 ### 跨进程生命周期
 
 共享内存对象由系统 `/dev/shm` 管理，进程退出后名称可能继续存在。Transmitter
 和 Receiver 销毁会关闭映射，但不会自动删除共享对象；需要清理时调用
-`shm::RemoveSegment<MessageT>(channel_id)`。
+`shm::RemoveSegment<MessageT>(channel_id)`。它会同时删除共享内存段和对应
+的命名信号量。调用时必须保证该 Channel 没有仍在运行的发送方和接收方，否则
+后续打开者会连接到新创建的对象，而旧进程仍持有旧对象。
 
 ### 共享内存测试
 
@@ -301,6 +323,9 @@ ShmReceiver 使用一个轮询线程，每 1ms 检查 generation。它适合验�
 - 父进程通过 ShmTransmitter 发布 RawMessage。
 - 验证子进程解析并收到完整字符串。
 - 超过最大尺寸的消息被拒绝。
+- 连续发布多条消息时按顺序收到环形队列中的所有保留消息。
+- sender_id、消息序号和 timestamp_ns 完整穿过共享内存。
+- 慢 Reader 能识别旧消息已被覆盖，并跳到仍保留的最旧 sequence。
 
 ## 当前 MessageInfo
 
@@ -311,7 +336,8 @@ ShmReceiver 使用一个轮询线程，每 1ms 检查 generation。它适合验�
 - timestamp_ns
 
 sender_id 来自发送端的 Identity；seq_num 由 Transmitter 基类单调递增。
-timestamp_ns 字段已保留，具体后端可以在需要时填写。
+共享内存后端在发送时把 sender_id、seq_num 和 timestamp_ns 一起写入槽描述，
+接收端恢复为 `MessageInfo`。
 
 ## 测试覆盖
 
@@ -327,6 +353,7 @@ timestamp_ns 字段已保留，具体后端可以在需要时填写。
 - 空回调、无 Channel ID 和未实现后端拒绝创建
 - Receiver 没有 Disable 时释放不会泄漏弱引用
 
-`tests/shm_transport_test.cpp` 覆盖跨进程共享内存发布、反序列化和消息尺寸限制。
+`tests/shm_transport_test.cpp` 覆盖跨进程共享内存发布、环形队列、元数据、
+覆盖检测和消息尺寸限制。
 
 `tests/rtps_transport_test.cpp` 覆盖同进程和跨进程 RTPS 发布订阅。

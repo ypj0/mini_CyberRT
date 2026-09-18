@@ -4,9 +4,10 @@
 #define CYBER_TRANSPORT_SHM_SHM_TRANSMITTER_H_
 
 #include <atomic>
+#include <chrono>
 #include <cstdint>
-#include <cstring>
 #include <memory>
+#include <string>
 #include <vector>
 
 #include "message/message_traits.h"
@@ -17,11 +18,10 @@ namespace cyber {
 namespace transport {
 
 /**
- * @brief 通过 POSIX 共享内存发布最近消息。
+ * @brief 通过 POSIX 共享内存环形队列发布消息。
  *
- * MessageT 必须满足 message_traits 的序列化接口。每次发送使用与普通
- * Transport 相同的 HC 字节格式；共享内存只保存最新一条消息，因此 capacity
- * 更大的历史窗口仍由 Subscriber 的 Blocker 维护。
+ * 序列化仍使用项目统一的 message_traits 和 HC 字节格式。共享内存传输层只
+ * 看到字节和 MessageInfo，不依赖 MessageT 必须是 Protobuf 生成类。
  */
 template <typename MessageT>
 class ShmTransmitter final : public Transmitter<MessageT> {
@@ -31,20 +31,31 @@ class ShmTransmitter final : public Transmitter<MessageT> {
   explicit ShmTransmitter(const config::RoleAttributes& attr)
       : Transmitter<MessageT>(attr),
         segment_name_(shm::SegmentName<MessageT>(attr.channel_id)) {
-    segment_.Open(segment_name_);
+    enabled_.store(segment_.Open(segment_name_),
+                   std::memory_order_release);
   }
 
+  ~ShmTransmitter() override { Disable(); }
+
   void Enable() override {
-    enabled_.store(true, std::memory_order_release);
+    if (enabled_.load(std::memory_order_acquire) ||
+        segment_.IsOpen()) {
+      enabled_.store(true, std::memory_order_release);
+      return;
+    }
+    enabled_.store(segment_.Open(segment_name_),
+                   std::memory_order_release);
   }
+
   void Disable() override {
     enabled_.store(false, std::memory_order_release);
+    segment_.Reset();
   }
 
   bool Transmit(const MessagePtr& message,
                 const MessageInfo& message_info) override {
     if (!enabled_.load(std::memory_order_acquire) ||
-        message == nullptr) {
+        message == nullptr || !segment_.IsOpen()) {
       return false;
     }
 
@@ -63,32 +74,24 @@ class ShmTransmitter final : public Transmitter<MessageT> {
       return false;
     }
 
-    shm::ShmHeader* header = segment_.Header();
-    if (header == nullptr || !segment_.LockExclusive()) {
-      return false;
+    std::uint64_t timestamp_ns = message_info.timestamp_ns();
+    if (timestamp_ns == 0) {
+      timestamp_ns = static_cast<std::uint64_t>(
+          std::chrono::steady_clock::now()
+              .time_since_epoch()
+              .count());
     }
 
-    header->magic = shm::kShmMagic;
-    header->version = shm::kShmVersion;
-    header->sender_id = this->id().HashValue();
-    header->message_seq = message_info.seq_num();
-    header->payload_size =
-        static_cast<std::uint32_t>(serialized.size());
-    std::memcpy(segment_.Payload(), serialized.data(),
-                serialized.size());
-
-    const std::uint64_t next_generation =
-        __atomic_load_n(&header->generation, __ATOMIC_RELAXED) + 1U;
-    __atomic_store_n(&header->generation, next_generation,
-                     __ATOMIC_RELEASE);
-    segment_.Unlock();
-    return true;
+    return segment_.Publish(
+        serialized.data(), serialized.size(),
+        this->id().HashValue(), message_info.seq_num(),
+        timestamp_ns);
   }
 
  private:
   std::string segment_name_;
   shm::ShmSegment segment_;
-  std::atomic<bool> enabled_{true};
+  std::atomic<bool> enabled_{false};
 };
 
 }  // namespace transport

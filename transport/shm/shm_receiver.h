@@ -8,6 +8,7 @@
 #include <cstdint>
 #include <memory>
 #include <stop_token>
+#include <string>
 #include <thread>
 #include <utility>
 #include <vector>
@@ -20,10 +21,12 @@ namespace cyber {
 namespace transport {
 
 /**
- * @brief 轮询共享内存 generation，并把 HC 字节解析成 MessageT。
+ * @brief 从共享内存环形队列读取消息并调用 Receiver 回调。
  *
- * 一个 Receiver 只保存自己的 last_generation，因此多个 Receiver 都能观察到
- * 同一个共享内存中的最新消息。轮询线程只负责解析和回调，不参与业务线程调度。
+ * Receiver 自己保存下一次读取的 sequence。它只在 Enable 时把游标放到
+ * “当前最新消息之后”，因此订阅建立前写入的历史消息不会伪装成实时回调。
+ * 慢 Receiver 落后超过环形槽数量时会跳到最旧保留消息，行为与 ChannelBuffer
+ * 的覆盖式读取一致。
  */
 template <typename MessageT>
 class ShmReceiver final : public Receiver<MessageT> {
@@ -45,10 +48,20 @@ class ShmReceiver final : public Receiver<MessageT> {
       enabled_.store(false, std::memory_order_release);
       return;
     }
-    worker_ = std::jthread(
-        [this](const std::stop_token stop_token) {
-          Poll(stop_token);
-        });
+
+    const std::uint64_t initial_sequence =
+        segment_.LatestSequence() + 1U;
+    try {
+      worker_ = std::jthread(
+          [this, initial_sequence](
+              const std::stop_token stop_token) {
+            ReceiveLoop(stop_token, initial_sequence);
+          });
+    } catch (...) {
+      segment_.Reset();
+      enabled_.store(false, std::memory_order_release);
+      throw;
+    }
   }
 
   void Disable() override {
@@ -57,6 +70,9 @@ class ShmReceiver final : public Receiver<MessageT> {
     }
     if (worker_.joinable()) {
       worker_.request_stop();
+      // 唤醒可能阻塞在 sem_timedwait 上的本进程读取线程。其他 Receiver
+      // 收到这次多余提醒后会立即重新检查队列，不会产生额外消息。
+      (void)segment_.Notify();
       worker_.join();
     }
     segment_.Reset();
@@ -66,51 +82,57 @@ class ShmReceiver final : public Receiver<MessageT> {
   void Disable(const config::RoleAttributes&) override { Disable(); }
 
  private:
-  void Poll(const std::stop_token stop_token) {
-    std::uint64_t last_generation = 0;
-    std::vector<char> bytes;
+  void ReceiveLoop(const std::stop_token stop_token,
+                   std::uint64_t next_sequence) {
+    std::vector<char> payload;
 
     while (!stop_token.stop_requested()) {
-      bool received = false;
-      std::uint64_t sender_id = 0;
-      std::uint64_t message_seq = 0;
+      bool made_progress = false;
 
-      shm::ShmHeader* header = segment_.Header();
-      if (header != nullptr && segment_.LockShared()) {
-        const std::uint64_t generation =
-            __atomic_load_n(&header->generation, __ATOMIC_ACQUIRE);
-        if (generation != last_generation &&
-            header->magic == shm::kShmMagic &&
-            header->version == shm::kShmVersion &&
-            header->payload_size > 0 &&
-            header->payload_size <= shm::kMaxMessageBytes) {
-          bytes.resize(header->payload_size);
-          std::memcpy(bytes.data(), segment_.Payload(),
-                      header->payload_size);
-          sender_id = header->sender_id;
-          message_seq = header->message_seq;
-          last_generation = generation;
-          received = true;
+      // 一次醒来排空当前仍保留的消息，但限制循环次数，使连续写入时仍能
+      // 及时观察 stop_token。
+      for (std::size_t count = 0;
+           count < shm::kRingSlotCount * 2U &&
+           !stop_token.stop_requested();
+           ++count) {
+        shm::ReadMetadata metadata;
+        std::uint64_t oldest_sequence = 0;
+        const shm::ReadStatus status = segment_.Read(
+            next_sequence, &payload, &metadata, &oldest_sequence);
+        if (status == shm::ReadStatus::kNotReady ||
+            status == shm::ReadStatus::kBusy) {
+          break;
         }
-        segment_.Unlock();
+        if (status == shm::ReadStatus::kOverwritten) {
+          next_sequence = oldest_sequence;
+          made_progress = true;
+          continue;
+        }
+        if (status == shm::ReadStatus::kCorrupt) {
+          ++next_sequence;
+          continue;
+        }
+
+        ++next_sequence;
+        made_progress = true;
+
+        auto message = std::make_shared<MessageT>();
+        if (!message::ParseFromHC(
+                payload.data(), static_cast<int>(payload.size()),
+                message.get())) {
+          continue;
+        }
+
+        MessageInfo info;
+        info.set_sender_id(metadata.sender_id);
+        info.set_seq_num(metadata.message_seq);
+        info.set_timestamp_ns(metadata.timestamp_ns);
+        this->OnNewMessage(message, info);
       }
 
-      if (received) {
-        auto message = std::make_shared<MessageT>();
-        if (message::ParseFromHC(
-                bytes.data(), static_cast<int>(bytes.size()),
-                message.get())) {
-          MessageInfo info;
-          info.set_sender_id(sender_id);
-          info.set_seq_num(message_seq);
-          info.set_timestamp_ns(static_cast<std::uint64_t>(
-              std::chrono::steady_clock::now()
-                  .time_since_epoch()
-                  .count()));
-          this->OnNewMessage(message, info);
-        }
-      } else {
-        std::this_thread::sleep_for(std::chrono::milliseconds(1));
+      if (!made_progress && !stop_token.stop_requested()) {
+        // 正常路径由信号量立即唤醒；100ms 仅作为通知异常时的安全兜底。
+        (void)segment_.WaitForNotification(100);
       }
     }
   }
