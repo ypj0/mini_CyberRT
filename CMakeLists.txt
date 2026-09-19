@@ -52,6 +52,30 @@ target_compile_options(mini_cybert_common_runtime PRIVATE
   -Werror
 )
 
+# 动态插件注册表和已加载库状态必须由主程序和插件共享同一份实例，因此单独
+# 构建为共享库。返回对象通过 deleter 持有 LoadedLibrary，保证对象存活期间
+# 对应插件不会被 dlclose。
+add_library(mini_cybert_class_loader SHARED
+  class_loader/shared_library/shared_library.cpp
+  class_loader/utility/class_loader_utility.cpp
+  class_loader/class_loader.cpp
+  class_loader/class_loader_manager.cpp
+)
+target_include_directories(mini_cybert_class_loader PUBLIC
+  "${CMAKE_CURRENT_SOURCE_DIR}"
+)
+target_compile_features(mini_cybert_class_loader PUBLIC cxx_std_20)
+target_link_libraries(mini_cybert_class_loader PUBLIC
+  ${CMAKE_DL_LIBS}
+  Threads::Threads
+)
+target_compile_options(mini_cybert_class_loader PRIVATE
+  -Wall
+  -Wextra
+  -Wpedantic
+  -Werror
+)
+
 add_library(mini_cybert_time STATIC
   time/duration.cpp
   time/rate.cpp
@@ -293,6 +317,7 @@ set(MINI_CYBERT_TEST_SOURCES
   tests/blocker_test.cpp
   tests/cache_buffer_test.cpp
   tests/channel_buffer_test.cpp
+  tests/class_loader_test.cpp
   tests/common_infrastructure_test.cpp
   tests/coroutine_test.cpp
   tests/data_dispatcher_test.cpp
@@ -368,6 +393,26 @@ if(MINI_CYBERT_AVAILABLE_TESTS)
     FetchContent_MakeAvailable(googletest)
   endif()
 
+  if(EXISTS
+      "${CMAKE_CURRENT_SOURCE_DIR}/tests/class_loader/plugin.cpp")
+    add_library(class_loader_test_plugin MODULE
+      tests/class_loader/plugin.cpp
+    )
+    target_include_directories(class_loader_test_plugin PRIVATE
+      "${CMAKE_CURRENT_SOURCE_DIR}"
+    )
+    target_compile_features(class_loader_test_plugin PRIVATE cxx_std_20)
+    target_compile_options(class_loader_test_plugin PRIVATE
+      -Wall
+      -Wextra
+      -Wpedantic
+      -Werror
+    )
+    target_link_libraries(class_loader_test_plugin PRIVATE
+      mini_cybert_class_loader
+    )
+  endif()
+
   include(GoogleTest)
 
   foreach(test_source IN LISTS MINI_CYBERT_TEST_SOURCES)
@@ -414,6 +459,17 @@ if(MINI_CYBERT_AVAILABLE_TESTS)
     endif()
     if(test_target STREQUAL "blocker_test")
       target_link_libraries(${test_target} PRIVATE mini_cybert_blocker)
+    endif()
+    if(test_target STREQUAL "class_loader_test")
+      target_link_libraries(${test_target} PRIVATE
+        mini_cybert_class_loader
+      )
+      target_compile_definitions(${test_target} PRIVATE
+        CYBER_CLASS_LOADER_TEST_PLUGIN_PATH="$<TARGET_FILE:class_loader_test_plugin>"
+      )
+      add_dependencies(
+        ${test_target} class_loader_test_plugin
+      )
     endif()
     if(test_target STREQUAL "in_process_transport_test")
       target_link_libraries(${test_target} PRIVATE mini_cybert_transport)
