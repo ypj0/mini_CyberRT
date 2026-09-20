@@ -7,6 +7,7 @@
 #include <memory>
 #include <utility>
 
+#include "event/perf_event_cache.h"
 #include "transport/common/endpoint.h"
 #include "transport/message/message_info.h"
 
@@ -40,6 +41,11 @@ class Transmitter : public Endpoint {
     MessageInfo info;
     info.set_sender_id(id_);
     info.set_seq_num(NextSeqNum());
+    // CMW 在传输入口记录 TRANSMIT_BEGIN。事件缓存默认关闭；启用后队列满也
+    // 只是丢弃采样事件，不反向阻塞实际消息发送。
+    event::PerfEventCache::Instance()->AddTransportEvent(
+        event::TransPerf::TRANSMIT_BEGIN,
+        attr_.channel_id, info.seq_num());
     return Transmit(message, info);
   }
 

@@ -174,6 +174,26 @@ target_include_directories(mini_cybert_blocker INTERFACE
 )
 target_compile_features(mini_cybert_blocker INTERFACE cxx_std_20)
 
+# 传输和调度的可选性能事件缓存。业务线程只进行非阻塞 Enqueue，队列满时
+# 丢弃采样事件；默认关闭时不会创建后台线程和输出文件。
+add_library(mini_cybert_event STATIC
+  event/perf_event_cache.cpp
+)
+target_include_directories(mini_cybert_event PUBLIC
+  "${CMAKE_CURRENT_SOURCE_DIR}"
+)
+target_compile_features(mini_cybert_event PUBLIC cxx_std_20)
+target_link_libraries(mini_cybert_event PUBLIC
+  mini_cybert_common_runtime
+  Threads::Threads
+)
+target_compile_options(mini_cybert_event PRIVATE
+  -Wall
+  -Wextra
+  -Wpedantic
+  -Werror
+)
+
 # Fast DDS RTPS 后端：Participant、ReaderListener 和 Dispatcher。
 add_library(mini_cybert_rtps STATIC
   transport/rtps/participant.cpp
@@ -203,6 +223,7 @@ target_include_directories(mini_cybert_transport INTERFACE
 target_compile_features(mini_cybert_transport INTERFACE cxx_std_20)
 target_link_libraries(mini_cybert_transport INTERFACE
   mini_cybert_rtps
+  mini_cybert_event
   mini_cybert_common_runtime
   mini_cybert_message
   Threads::Threads
@@ -332,6 +353,7 @@ set(MINI_CYBERT_TEST_SOURCES
   tests/message_traits_test.cpp
   tests/node_test.cpp
   tests/object_pool_test.cpp
+  tests/perf_event_test.cpp
   tests/protobuf_factory_test.cpp
   tests/raw_message_test.cpp
   tests/rtps_transport_test.cpp
@@ -482,6 +504,9 @@ if(MINI_CYBERT_AVAILABLE_TESTS)
     endif()
     if(test_target STREQUAL "common_infrastructure_test")
       target_link_libraries(${test_target} PRIVATE mini_cybert_common_runtime)
+    endif()
+    if(test_target STREQUAL "perf_event_test")
+      target_link_libraries(${test_target} PRIVATE mini_cybert_event)
     endif()
     if(test_target STREQUAL "node_test")
       target_link_libraries(${test_target} PRIVATE mini_cybert_node)
