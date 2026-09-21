@@ -10,6 +10,8 @@
 #include <string>
 #include <unordered_map>
 
+#include "config/cmw_conf.h"
+
 namespace cyber {
 namespace common {
 
@@ -47,6 +49,17 @@ class GlobalData {
   const std::string& HostIp() const noexcept { return host_ip_; }
   const std::string& HostName() const noexcept { return host_name_; }
 
+  /**
+   * @brief 读取并替换当前进程配置。
+   *
+   * 应在其他线程创建 TaskManager、Node 等对象之前调用。读取失败时保留原
+   * 配置，避免半解析状态进入运行模块。
+   */
+  bool LoadConfigFile(const std::string& file_path);
+  const config::CmwConfig& Config() const noexcept {
+    return config_;
+  }
+
   static std::uint64_t GenerateHashId(const std::string& name) noexcept;
 
   static std::uint64_t RegisterNode(const std::string& node_name);
@@ -63,12 +76,14 @@ class GlobalData {
   GlobalData& operator=(const GlobalData&) = delete;
 
   void InitHostInfo();
+  void InitConfig();
 
   std::string host_name_;
   std::string host_ip_;
   std::int32_t process_id_ = 0;
   std::string process_group_;
   std::int32_t component_nums_ = 0;
+  config::CmwConfig config_;
 
   std::mutex registry_mutex_;
   std::unordered_map<std::string, std::uint64_t> node_ids_;

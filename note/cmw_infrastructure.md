@@ -43,6 +43,7 @@ Node name  ↔ Node ID
 Channel name ↔ Channel ID
 Task name ↔ Task ID
 ProcessGroup / ComponentNums
+config::CmwConfig 调度与传输配置
 ```
 
 CMW 使用 `std::hash` 和原子哈希表维护名称与 ID。当前实现采用固定的 FNV-1a 64 位哈希，发生名称碰撞时通过线性探测分配新 ID，并用互斥锁保护正向、反向映射。
@@ -57,6 +58,63 @@ RegisterChannel("/chatter")
 ```
 
 两次调用返回同一个 ID。通过反向接口可以取得原始名称。
+
+`GlobalData` 创建时会依次尝试：
+
+1. `CYBER_CONFIG_PATH` 指定的文件。
+2. `CMW_PATH/conf/cmw.pb.conf`。
+3. 项目源码目录中的默认 `conf/cmw.pb.conf`。
+
+配置文件不存在时保留结构体默认值，不阻止进程启动。`LoadConfigFile` 先解析到
+临时对象，完整成功后才替换当前配置，解析失败不会留下半份配置。
+
+## 配置解析
+
+`config/cmw_conf.h` 定义 `CmwConfig`，包含 `scheduler_conf` 和
+`transport_conf`。字段布局与 CMW 配置一致：
+
+- `policy`：`classic` 或 `choreography`。
+- `default_proc_num`：默认线程数。
+- `max_task_queue_size`：调度任务队列上限。
+- `threads`、`classic_conf.groups`：线程资源和 Classic 任务组。
+- `choreography_conf`：固定 processor、公共 pool 和对应任务。
+- `transport_conf`：默认后端、共享内存配置，以及同进程/跨进程/跨主机的
+  通信模式。
+
+传输模式既接受字符串，也接受 CMW 的数字枚举：
+
+| CMW 数字 | 字符串 | 项目枚举 |
+| --- | --- | --- |
+| 0 | `hybrid` | `kHybrid` |
+| 1 | `intra` / `intra_process` | `kIntraProcess` |
+| 2 | `shm` | `kShm` |
+| 3 | `rtps` | `kRtps` |
+
+数字到项目枚举的映射按 CMW 含义进行，而不是直接使用数字强转，因为两个
+项目的枚举值顺序不同。
+
+解析使用 nlohmann/json 3.11.3。`GetCmwConfFromString` 和
+`GetCmwConfFromFile` 捕获类型错误、缺字段错误和语法错误，统一返回 false。
+
+`TaskManager::Instance()` 首次创建时读取 `GlobalData::Config()` 中的
+`scheduler_conf`；`InstanceWithConfig` 和直接构造 `TaskManager(config)`
+用于显式配置。
+
+## 通用工具
+
+`common/environment.h` 提供：
+
+- `GetEnv(name, default)`：读取环境变量，空值按未设置处理。
+- `WorkRoot()`：优先 `CMW_PATH`，其次 `CYBER_PATH`，默认 `/cmw`。
+
+`common/file.h` 提供文件名提取、路径拼接和存在性检查。提取扩展名时不会把
+`.profile` 这类隐藏文件当成只有扩展名。
+
+`common/util.h` 提供：
+
+- `Hash`：与 GlobalData 相同的 FNV-1a 64 位哈希。
+- `ToInt`：使用 `std::from_chars` 解析整数；空串、尾随字符和溢出都返回
+  默认值。
 
 ## State
 
@@ -80,7 +138,8 @@ STATE_UNINITIALIZED
 
 ## 当前边界
 
-这一层不依赖 Node、Transport 或 Protobuf 消息。
+这一层不依赖 Node、Transport 或 Protobuf 消息，但配置解析使用 nlohmann/json
+读取文件。
 
 它只解决“我是谁、我有哪些名称到 ID 的映射、当前进程是否还在运行”。Publisher、Subscriber 和拓扑管理会把这些信息填入 RoleAttributes。
 
@@ -95,3 +154,7 @@ STATE_UNINITIALIZED
 - 双向 ID 查询
 - 不同名称得到不同 ID
 - 进程状态切换
+- JSON 中 Classic、Choreography 和 Transport 配置解析
+- 损坏 JSON 不修改已有配置
+- GlobalData 原子替换配置文件
+- 路径、环境变量、稳定哈希和整数边界解析

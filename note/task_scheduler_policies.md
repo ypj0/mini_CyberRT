@@ -107,6 +107,11 @@ auto third = cyber::Async([] { return 3; });
 前两个使用具体 `TaskManager` 对象。`cyber::Async` 使用进程级
 `TaskManager::Instance()`，适用于不需要自定义调度配置的普通业务代码。
 
+`TaskManager::Instance()` 第一次创建时会读取 `GlobalData` 中加载的
+`scheduler_conf`。如果希望代码直接提供配置，可以使用
+`TaskManager::InstanceWithConfig(config)`；进程级实例创建后不再运行中替换
+配置，避免正在工作的线程失去所属队列。
+
 ## 6. 队列上限与背压
 
 `max_task_queue_size` 限制“已经提交、尚未被 worker 取走”的任务数，不把

@@ -4,7 +4,43 @@
 #include <mutex>
 #include <utility>
 
+#include "common/global_data.h"
+
 namespace cyber {
+namespace {
+
+struct SingletonState {
+  std::atomic<TaskManager*> instance{nullptr};
+  std::once_flag once;
+};
+
+SingletonState& GetSingletonState() {
+  static SingletonState state;
+  return state;
+}
+
+TaskManager* GetOrCreateTaskManager(
+    const bool create_if_needed,
+    const config::SchedulerConf* explicit_config) {
+  SingletonState& state = GetSingletonState();
+  if (create_if_needed) {
+    std::call_once(state.once, [&] {
+      config::SchedulerConf selected;
+      if (explicit_config != nullptr) {
+        selected = *explicit_config;
+      } else if (auto* global = common::GlobalData::Instance();
+                 global != nullptr) {
+        selected = global->Config().scheduler_conf;
+      }
+
+      auto* manager = new TaskManager(std::move(selected));
+      state.instance.store(manager, std::memory_order_release);
+    });
+  }
+  return state.instance.load(std::memory_order_acquire);
+}
+
+}  // namespace
 
 TaskManager::TaskManager(config::SchedulerConf config)
     : scheduler_(
@@ -12,19 +48,14 @@ TaskManager::TaskManager(config::SchedulerConf config)
 
 TaskManager::~TaskManager() { Shutdown(); }
 
-TaskManager* TaskManager::Instance(bool create_if_needed,
-                                   const config::SchedulerConf& config) {
-  // 单例使用原子指针，查询路径不需要重入 once_flag。首次创建完成后指针
-  // 不再变化，因此后续调用可以安全地无锁读取。
-  static std::atomic<TaskManager*> instance{nullptr};
-  static std::once_flag once;
-  if (create_if_needed) {
-    std::call_once(once, [&config] {
-      instance.store(new TaskManager(config),
-                     std::memory_order_release);
-    });
-  }
-  return instance.load(std::memory_order_acquire);
+TaskManager* TaskManager::Instance(const bool create_if_needed) {
+  return GetOrCreateTaskManager(create_if_needed, nullptr);
+}
+
+TaskManager* TaskManager::InstanceWithConfig(
+    const config::SchedulerConf& config,
+    const bool create_if_needed) {
+  return GetOrCreateTaskManager(create_if_needed, &config);
 }
 
 void TaskManager::CleanUp() {

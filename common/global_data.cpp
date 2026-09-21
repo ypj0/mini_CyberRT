@@ -5,10 +5,16 @@
 #include <netdb.h>
 #include <unistd.h>
 
+#include <climits>
 #include <cstdlib>
 #include <limits>
 #include <new>
+#include <string>
 #include <utility>
+
+#include "common/environment.h"
+#include "common/file.h"
+#include "config/conf_parse.h"
 
 namespace cyber {
 namespace common {
@@ -47,11 +53,56 @@ GlobalData* GlobalData::Instance(const bool create_if_needed) {
 GlobalData::GlobalData() {
   InitHostInfo();
   process_id_ = static_cast<std::int32_t>(getpid());
+
+  char executable[PATH_MAX]{};
+  const ssize_t length =
+      ::readlink("/proc/self/exe", executable,
+                 sizeof(executable) - 1);
+  const std::string program =
+      length > 0
+          ? GetFileName(
+                std::string(executable,
+                            static_cast<std::size_t>(length)))
+          : std::string();
   process_group_ =
-      "cmw_default_" + std::to_string(process_id_);
+      (program.empty() ? "cmw_default" : program) + "_" +
+      std::to_string(process_id_);
+  InitConfig();
 }
 
 GlobalData::~GlobalData() = default;
+
+bool GlobalData::LoadConfigFile(const std::string& file_path) {
+  config::CmwConfig parsed;
+  if (!config::GetCmwConfFromFile(file_path, &parsed)) {
+    return false;
+  }
+  config_ = std::move(parsed);
+  return true;
+}
+
+void GlobalData::InitConfig() {
+  const std::string explicit_path =
+      GetEnv("CYBER_CONFIG_PATH");
+  if (!explicit_path.empty() &&
+      LoadConfigFile(explicit_path)) {
+    return;
+  }
+
+  const std::string root_path =
+      GetAbsolutePath(WorkRoot(), "conf/cmw.pb.conf");
+  if (PathExists(root_path) && LoadConfigFile(root_path)) {
+    return;
+  }
+
+#ifdef CMW_PROJECT_ROOT
+  const std::string project_path =
+      GetAbsolutePath(CMW_PROJECT_ROOT, "conf/cmw.pb.conf");
+  if (PathExists(project_path)) {
+    (void)LoadConfigFile(project_path);
+  }
+#endif
+}
 
 void GlobalData::SetProcessGroup(const std::string& process_group) {
   process_group_ = process_group;

@@ -37,11 +37,20 @@ class TaskManager {
   /**
    * @brief 获取进程级实例。
    *
-   * create_if_needed=false 只查询，不会创建。传入 config 时配置只对第一次
-   * 创建生效；后续调用忽略 config，避免正在运行的工作线程被替换。
+   * 首次创建时读取 GlobalData 中已加载的 scheduler_conf。
+   * create_if_needed=false 只查询，不会创建。
    */
-  static TaskManager* Instance(bool create_if_needed = true,
-                               const config::SchedulerConf& config = {});
+  static TaskManager* Instance(bool create_if_needed = true);
+
+  /**
+   * @brief 使用显式调度配置创建进程级实例。
+   *
+   * 配置只对第一次创建生效；后续调用返回已有实例。需要在并发启动前配置时
+   * 也可使用独立 TaskManager(config) 对象。
+   */
+  static TaskManager* InstanceWithConfig(
+      const config::SchedulerConf& config,
+      bool create_if_needed = true);
 
   /**
    * @brief 兼容 CMW 的单例清理入口。

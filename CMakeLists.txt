@@ -34,9 +34,29 @@ target_compile_options(mini_cybert_log PRIVATE
   -Werror
 )
 
+# CMW JSON 配置解析。nlohmann/json 作为第三方头文件以 SYSTEM include 引入，
+# 不让第三方代码的编译告警影响项目自身的 -Werror 约束。
+add_library(mini_cybert_config STATIC
+  config/conf_parse.cpp
+)
+target_include_directories(mini_cybert_config PUBLIC
+  "${CMAKE_CURRENT_SOURCE_DIR}"
+)
+target_include_directories(mini_cybert_config SYSTEM PUBLIC
+  "${CMAKE_CURRENT_SOURCE_DIR}/thirdparty"
+)
+target_compile_features(mini_cybert_config PUBLIC cxx_std_20)
+target_compile_options(mini_cybert_config PRIVATE
+  -Wall
+  -Wextra
+  -Wpedantic
+  -Werror
+)
+
 # CMW 基础运行信息、状态和角色元数据，不依赖 Transport 与 Node。
 add_library(mini_cybert_common_runtime STATIC
   common/global_data.cpp
+  common/file.cpp
 )
 target_include_directories(mini_cybert_common_runtime PUBLIC
   "${CMAKE_CURRENT_SOURCE_DIR}"
@@ -44,6 +64,9 @@ target_include_directories(mini_cybert_common_runtime PUBLIC
 target_compile_features(mini_cybert_common_runtime PUBLIC cxx_std_20)
 target_link_libraries(mini_cybert_common_runtime PRIVATE
   mini_cybert_log
+)
+target_link_libraries(mini_cybert_common_runtime PUBLIC
+  mini_cybert_config
 )
 target_compile_options(mini_cybert_common_runtime PRIVATE
   -Wall
@@ -165,6 +188,9 @@ target_link_libraries(mini_cybert_scheduler PUBLIC
   mini_cybert_coroutine
   mini_cybert_data
   Threads::Threads
+)
+target_link_libraries(mini_cybert_scheduler PRIVATE
+  mini_cybert_common_runtime
 )
 
 # CMW 风格的最近消息容器，供后续 Subscriber 的观察模式使用。
@@ -340,6 +366,7 @@ set(MINI_CYBERT_TEST_SOURCES
   tests/channel_buffer_test.cpp
   tests/class_loader_test.cpp
   tests/common_infrastructure_test.cpp
+  tests/config_test.cpp
   tests/coroutine_test.cpp
   tests/data_dispatcher_test.cpp
   tests/data_notifier_test.cpp
@@ -503,6 +530,9 @@ if(MINI_CYBERT_AVAILABLE_TESTS)
       target_link_libraries(${test_target} PRIVATE mini_cybert_transport)
     endif()
     if(test_target STREQUAL "common_infrastructure_test")
+      target_link_libraries(${test_target} PRIVATE mini_cybert_common_runtime)
+    endif()
+    if(test_target STREQUAL "config_test")
       target_link_libraries(${test_target} PRIVATE mini_cybert_common_runtime)
     endif()
     if(test_target STREQUAL "perf_event_test")
