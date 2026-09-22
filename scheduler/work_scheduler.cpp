@@ -122,6 +122,7 @@ class WorkScheduler::WorkerGroup
   struct WorkItem {
     std::uint32_t priority = 0;
     std::uint64_t sequence = 0;
+    std::string task_name;
     std::shared_ptr<std::function<void()>> task;
   };
 
@@ -170,6 +171,7 @@ class WorkScheduler::WorkerGroup
   }
 
   bool Enqueue(const std::uint32_t priority,
+               const std::string& task_name,
                std::shared_ptr<std::function<void()>> task) {
     std::unique_lock<std::mutex> lock(mutex_);
     if (stopping_) {
@@ -184,16 +186,21 @@ class WorkScheduler::WorkerGroup
       }
     }
 
-    queue_.push(WorkItem{
-        priority, next_sequence_++, std::move(task)});
+    queue_.push(WorkItem{priority, next_sequence_++, task_name,
+                         std::move(task)});
     work_cv_.notify_one();
     return true;
   }
 
   std::size_t WorkerCount() const noexcept {
-    // workers_ 只在构造和 Shutdown 中修改；WorkerCount 仅由 WorkScheduler
-    // 构造和只读查询调用。
-    return workers_.size();
+    return worker_count_;
+  }
+
+  WorkScheduler::GroupStats Snapshot() const {
+    std::lock_guard<std::mutex> lock(mutex_);
+    return WorkScheduler::GroupStats{
+        name_, worker_count_, busy_workers_,
+        queue_.size(), capacity_};
   }
 
   void Shutdown() {
@@ -239,6 +246,7 @@ class WorkScheduler::WorkerGroup
         // priority_queue::top 返回 const 引用。WorkItem 中的任务本身是
         // shared_ptr，复制指针即可安全移出，不需要 const_cast。
         task = queue_.top().task;
+        ++busy_workers_;
         queue_.pop();
       }
       space_cv_.notify_one();
@@ -251,6 +259,12 @@ class WorkScheduler::WorkerGroup
           // 放入的非业务函数，异常不能逃出 worker 触发 std::terminate。
         }
       }
+      {
+        std::lock_guard<std::mutex> lock(mutex_);
+        if (busy_workers_ > 0) {
+          --busy_workers_;
+        }
+      }
     }
   }
 
@@ -261,13 +275,14 @@ class WorkScheduler::WorkerGroup
   std::string policy_;
   int priority_ = 0;
 
-  std::mutex mutex_;
+  mutable std::mutex mutex_;
   std::condition_variable work_cv_;
   std::condition_variable space_cv_;
   std::priority_queue<
       WorkItem, std::vector<WorkItem>, LowerPriority>
       queue_;
   std::uint64_t next_sequence_ = 0;
+  std::size_t busy_workers_ = 0;
   bool stopping_ = false;
 
   std::mutex shutdown_mutex_;
@@ -407,11 +422,13 @@ WorkScheduler::Route WorkScheduler::ResolveRoute(
 
 bool WorkScheduler::Enqueue(
     const Route& route,
+    const std::string& task_name,
     std::shared_ptr<std::function<void()>> task) {
   if (route.group == nullptr) {
     return false;
   }
-  return route.group->Enqueue(route.priority, std::move(task));
+  return route.group->Enqueue(
+      route.priority, task_name, std::move(task));
 }
 
 void WorkScheduler::ApplyProcessCpuSet() {
@@ -431,6 +448,20 @@ void WorkScheduler::Shutdown() {
   for (const auto& group : all_groups_) {
     group->Shutdown();
   }
+}
+
+WorkScheduler::Stats WorkScheduler::Snapshot() const {
+  Stats stats;
+  stats.policy = config_.policy;
+  stats.worker_count = worker_count_;
+  stats.groups.reserve(all_groups_.size());
+  for (const auto& group : all_groups_) {
+    GroupStats group_stats = group->Snapshot();
+    stats.busy_workers += group_stats.busy_workers;
+    stats.queued_tasks += group_stats.queued_tasks;
+    stats.groups.emplace_back(std::move(group_stats));
+  }
+  return stats;
 }
 
 }  // namespace scheduler

@@ -41,6 +41,22 @@ namespace scheduler {
  */
 class WorkScheduler {
  public:
+  struct GroupStats {
+    std::string name;
+    std::size_t worker_count = 0;
+    std::size_t busy_workers = 0;
+    std::size_t queued_tasks = 0;
+    std::size_t queue_capacity = 0;
+  };
+
+  struct Stats {
+    std::string policy;
+    std::size_t worker_count = 0;
+    std::size_t busy_workers = 0;
+    std::size_t queued_tasks = 0;
+    std::vector<GroupStats> groups;
+  };
+
   explicit WorkScheduler(config::SchedulerConf config);
   ~WorkScheduler();
 
@@ -90,7 +106,7 @@ class WorkScheduler {
     // std::function 要求目标可复制，因此队列保存共享所有权，不复制任务本身。
     auto runnable =
         std::make_shared<std::function<void()>>([task] { (*task)(); });
-    if (!Enqueue(route, std::move(runnable))) {
+    if (!Enqueue(route, task_name, std::move(runnable))) {
       return std::future<Result>();
     }
     return future;
@@ -105,6 +121,7 @@ class WorkScheduler {
 
   std::size_t WorkerCount() const noexcept { return worker_count_; }
   const std::string& policy() const noexcept { return config_.policy; }
+  Stats Snapshot() const;
 
  private:
   class WorkerGroup;
@@ -124,6 +141,7 @@ class WorkScheduler {
   void ConfigureChoreographyGroups();
   bool Enqueue(
       const Route& route,
+      const std::string& task_name,
       std::shared_ptr<std::function<void()>> task);
   Route ResolveRoute(const std::string& task_name) const;
   void ApplyProcessCpuSet();

@@ -193,6 +193,26 @@ target_link_libraries(mini_cybert_scheduler PRIVATE
   mini_cybert_common_runtime
 )
 
+# 周期只读监控。默认由环境变量选择是否启动线程。
+add_library(mini_cybert_sysmo STATIC
+  sysmo/sysmo.cpp
+)
+target_include_directories(mini_cybert_sysmo PUBLIC
+  "${CMAKE_CURRENT_SOURCE_DIR}"
+)
+target_compile_features(mini_cybert_sysmo PUBLIC cxx_std_20)
+target_link_libraries(mini_cybert_sysmo PUBLIC
+  mini_cybert_scheduler
+  mini_cybert_common_runtime
+  Threads::Threads
+)
+target_compile_options(mini_cybert_sysmo PRIVATE
+  -Wall
+  -Wextra
+  -Wpedantic
+  -Werror
+)
+
 # CMW 风格的最近消息容器，供后续 Subscriber 的观察模式使用。
 add_library(mini_cybert_blocker INTERFACE)
 target_include_directories(mini_cybert_blocker INTERFACE
@@ -387,6 +407,7 @@ set(MINI_CYBERT_TEST_SOURCES
   tests/scheduler_test.cpp
   tests/signal_test.cpp
   tests/shm_transport_test.cpp
+  tests/sysmo_test.cpp
   tests/task_context_test.cpp
   tests/task_manager_test.cpp
   tests/thread_pool_test.cpp
@@ -505,6 +526,9 @@ if(MINI_CYBERT_AVAILABLE_TESTS)
     if(test_target MATCHES
         "^(scheduler|task_context|task_manager|work_scheduler)_test$")
       target_link_libraries(${test_target} PRIVATE mini_cybert_scheduler)
+    endif()
+    if(test_target STREQUAL "sysmo_test")
+      target_link_libraries(${test_target} PRIVATE mini_cybert_sysmo)
     endif()
     if(test_target STREQUAL "blocker_test")
       target_link_libraries(${test_target} PRIVATE mini_cybert_blocker)

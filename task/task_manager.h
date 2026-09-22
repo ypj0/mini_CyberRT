@@ -7,6 +7,7 @@
 #include <cstddef>
 #include <future>
 #include <memory>
+#include <optional>
 #include <string>
 #include <type_traits>
 #include <utility>
@@ -104,6 +105,18 @@ class TaskManager {
   }
   std::size_t WorkerCount() const noexcept {
     return scheduler_ == nullptr ? 0 : scheduler_->WorkerCount();
+  }
+
+  /**
+   * @brief 返回调度器当前统计快照，供 SysMo 等只读监控使用。
+   */
+  std::optional<scheduler::WorkScheduler::Stats>
+  SchedulerSnapshot() const {
+    if (stopped_.load(std::memory_order_acquire) ||
+        scheduler_ == nullptr) {
+      return std::nullopt;
+    }
+    return scheduler_->Snapshot();
   }
 
  private:
