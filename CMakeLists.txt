@@ -324,6 +324,28 @@ target_compile_options(mini_cybert_node PRIVATE
   -Werror
 )
 
+# 组件框架建立在 Node、DataVisitor、协程 Scheduler 和 Protobuf 之上。
+# 0-4 路消息订阅模板在头文件中，TimerComponent 的实现位于静态库。
+add_library(mini_cybert_component STATIC
+  component/timer_component.cpp
+)
+target_include_directories(mini_cybert_component PUBLIC
+  "${CMAKE_CURRENT_SOURCE_DIR}"
+)
+target_compile_features(mini_cybert_component PUBLIC cxx_std_20)
+target_link_libraries(mini_cybert_component PUBLIC
+  mini_cybert_node
+  mini_cybert_scheduler
+  mini_cybert_message
+  Threads::Threads
+)
+target_compile_options(mini_cybert_component PRIVATE
+  -Wall
+  -Wextra
+  -Wpedantic
+  -Werror
+)
+
 # Keep Debug symbols enabled for the default single-config build.
 if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
   set(CMAKE_BUILD_TYPE Debug CACHE STRING "Build type" FORCE)
@@ -386,6 +408,7 @@ set(MINI_CYBERT_TEST_SOURCES
   tests/channel_buffer_test.cpp
   tests/class_loader_test.cpp
   tests/common_infrastructure_test.cpp
+  tests/component_test.cpp
   tests/config_test.cpp
   tests/coroutine_test.cpp
   tests/data_dispatcher_test.cpp
@@ -542,6 +565,12 @@ if(MINI_CYBERT_AVAILABLE_TESTS)
       )
       add_dependencies(
         ${test_target} class_loader_test_plugin
+      )
+    endif()
+    if(test_target STREQUAL "component_test")
+      target_link_libraries(${test_target} PRIVATE
+        mini_cybert_component
+        mini_cybert_test_protos
       )
     endif()
     if(test_target STREQUAL "in_process_transport_test")
