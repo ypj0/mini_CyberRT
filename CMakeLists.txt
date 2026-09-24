@@ -416,6 +416,7 @@ set(MINI_CYBERT_TEST_SOURCES
   tests/data_visitor_test.cpp
   tests/data_wait_test.cpp
   tests/for_each_test.cpp
+  tests/hybrid_transport_test.cpp
   tests/in_process_transport_test.cpp
   tests/log_test.cpp
   tests/macros_test.cpp
@@ -574,6 +575,9 @@ if(MINI_CYBERT_AVAILABLE_TESTS)
       )
     endif()
     if(test_target STREQUAL "in_process_transport_test")
+      target_link_libraries(${test_target} PRIVATE mini_cybert_transport)
+    endif()
+    if(test_target STREQUAL "hybrid_transport_test")
       target_link_libraries(${test_target} PRIVATE mini_cybert_transport)
     endif()
     if(test_target STREQUAL "shm_transport_test")

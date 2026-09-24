@@ -99,8 +99,19 @@ Subscriber<string>("topic")
 - `kIntraProcess`：同一进程中的直接对象传递。
 - `kShm`：同一主机不同进程之间的 POSIX 共享内存传输。
 - `kRtps`：Fast DDS 2.x 的跨进程/跨主机 RTPS 传输。
+- `kHybrid`：组合上述三种后端，由接收端消除重复副本。
 
-HYBRID 尚未实现，请求时返回 nullptr，而不是悄悄降级成其他模式。
+HYBRID 发送端把同一条消息交给进程内、SHM 和 RTPS 三个后端。这样同进程路径
+可以保持零序列化，同主机跨进程可以走共享内存，跨主机仍由 RTPS 完成，不需要
+在发送前维护一张可能过期的“所有接收者所在位置”表。
+
+多个后端会让接收端看到副本。`HybridReceiver` 用
+`(sender_id, seq_num)` 标识消息，保留最近 256 个标识，只让第一次到达的副本
+进入上层回调。三个底层 Transmitter 共用同一个 sender_id，因此去重键稳定。
+
+这个方案发送开销高于单一后端，换来的是关系变化时不需要重新创建发送端。
+对延迟或带宽非常敏感的 Channel，仍应显式选择 `kIntraProcess`、`kShm` 或
+`kRtps`。
 
 后续接入真实后端不会改变 Publisher 和 Subscriber 使用的模板接口，只需要在
 Transport 工厂中增加对应实现。
@@ -357,3 +368,6 @@ sender_id 来自发送端的 Identity；seq_num 由 Transmitter 基类单调递�
 覆盖检测和消息尺寸限制。
 
 `tests/rtps_transport_test.cpp` 覆盖同进程和跨进程 RTPS 发布订阅。
+
+`tests/hybrid_transport_test.cpp` 覆盖同一消息从多个底层后端到达时只触发一次
+上层回调。

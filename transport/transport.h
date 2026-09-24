@@ -19,9 +19,11 @@
 #include "transport/in_process/in_process_receiver.h"
 #include "transport/in_process/in_process_transmitter.h"
 #include "transport/receiver/receiver.h"
+#include "transport/receiver/hybrid_receiver.h"
 #include "transport/receiver/rtps_receiver.h"
 #include "transport/shm/shm_receiver.h"
 #include "transport/shm/shm_transmitter.h"
+#include "transport/transmitter/hybrid_transmitter.h"
 #include "transport/transmitter/rtps_transmitter.h"
 #include "transport/transmitter/transmitter.h"
 
@@ -31,7 +33,7 @@ namespace transport {
 /**
  * @brief 对齐 CMW Transport 的发送端/接收端创建入口。
  *
- * 支持进程内、POSIX 共享内存和 Fast DDS RTPS。HYBRID 自动路由尚未实现。
+ * 支持进程内、POSIX 共享内存、Fast DDS RTPS 和三者组合的 HYBRID。
  */
 class Transport {
  public:
@@ -96,6 +98,17 @@ class Transport {
         transmitter->Enable();
         return transmitter->IsEnabled() ? transmitter : nullptr;
       }
+      case config::OptionalMode::kHybrid: {
+        auto participant = EnsureRtpsParticipant();
+        if (participant == nullptr) {
+          return nullptr;
+        }
+        auto transmitter =
+            std::make_shared<HybridTransmitter<MessageT>>(
+                attr, participant);
+        transmitter->Enable();
+        return transmitter;
+      }
       default:
         return nullptr;
     }
@@ -124,6 +137,13 @@ class Transport {
           return nullptr;
         }
         return std::make_shared<RtpsReceiver<MessageT>>(
+            attr, std::move(listener));
+      }
+      case config::OptionalMode::kHybrid: {
+        if (EnsureRtpsParticipant() == nullptr) {
+          return nullptr;
+        }
+        return std::make_shared<HybridReceiver<MessageT>>(
             attr, std::move(listener));
       }
       default:
