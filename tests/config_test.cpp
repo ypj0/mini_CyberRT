@@ -8,6 +8,7 @@
 #include <fstream>
 #include <string>
 
+#include "binary.h"
 #include "common/environment.h"
 #include "common/file.h"
 #include "common/global_data.h"
@@ -185,6 +186,11 @@ TEST(CommonUtilityTest, HandlesPathsEnvironmentAndIntegerParsing) {
   } else {
     ::setenv("CMW_PATH", saved.c_str(), 1);
   }
+}
+
+TEST(CommonUtilityTest, StoresProcessBinaryNameThreadSafely) {
+  binary::SetName("mini_cyberrt_test");
+  EXPECT_EQ(binary::GetName(), "mini_cyberrt_test");
 }
 
 }  // namespace

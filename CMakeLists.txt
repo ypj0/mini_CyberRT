@@ -55,6 +55,7 @@ target_compile_options(mini_cybert_config PRIVATE
 
 # CMW 基础运行信息、状态和角色元数据，不依赖 Transport 与 Node。
 add_library(mini_cybert_common_runtime STATIC
+  binary.cpp
   common/global_data.cpp
   common/file.cpp
 )

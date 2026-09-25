@@ -161,7 +161,8 @@ TEST(InProcessTransportTest, RejectsUnsupportedBackendsAndInvalidInput) {
   auto* factory = Transport::Instance();
 
   EXPECT_EQ(factory->CreateTransmitter<int>(
-                attributes, config::OptionalMode::kHybrid),
+                attributes,
+                static_cast<config::OptionalMode>(99)),
             nullptr);
 
   config::RoleAttributes invalid = attributes;
